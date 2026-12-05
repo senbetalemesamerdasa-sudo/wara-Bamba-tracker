@@ -1,1 +1,30 @@
 
+const API_BASE = 'http://localhost:3000';
+const express = require('express');
+const cors = require('cors');
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+
+app.post('/api/login', (req, res) => {
+  const { role, username, password } = req.body;
+
+  if (!username || !password) {
+    return res.status(400).json({
+      success: false,
+      message: 'እባክዎ ሁሉንም መስኮች ይሙሉ።'
+    });
+  }
+
+  // ለሙከራ ብቻ — በኋላ ከዳታቤዝ ጋር ያገናኙ
+  return res.json({
+    success: true,
+    token: 'test-token-123',
+    user: { username, role }
+  });
+});
+
+app.listen(3000, () => {
+  console.log('Server running on http://localhost:3000');
+});
