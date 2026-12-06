@@ -32,7 +32,7 @@
         th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; font-size: 13px; }
         th { background: var(--primary); color: white; }
         .center-box { text-align: center; max-width: 400px; margin: 20px auto; }
-        .center-box input { text-align: center; margin-bottom: 10px; border: 2px solid #cbd5e1; font-size: 16px; text-transform: uppercase; }
+        .center-box input { text-align: center; margin-bottom: 10px; border: 2px solid #cbd5e1; font-size: 16px; }
         .result-card { background: #fff; border-radius: 8px; padding: 20px; max-width: 700px; margin: 0 auto; display: none; border-top: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
         .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
         .result-item { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center; }
@@ -59,7 +59,7 @@
         
         <div class="box-card center-box">
             <p>ውጤትዎን ለማየት <b>የተማሪ መለያ ቁጥርዎን (ID)</b> ያስገቡ</p>
-            <input type="text" id="searchId" placeholder="ለምሳሌ፡ WB-01">
+            <input type="text" id="searchId" placeholder="ለምሳሌ፡ WB-01" style="text-transform: uppercase;">
             <button onclick="searchStudentResult()">🔍 ውጤት ፈልግ</button>
         </div>
 
@@ -76,7 +76,16 @@
         </div>
 
         <div id="adminDashboard" style="display:none;">
-            <h2 style="color:var(--primary);">📊 ዋራ ባንባ 1ኛ ደረጃ ት/ቤት - ውጤት መመዝገቢያ</h2>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                <h2 style="color:var(--primary);">📊 ዋራ ባንባ 1ኛ ደረጃ ት/ቤት - ውጤት መመዝገቢያ</h2>
+                <button onclick="togglePasswordBox()" class="no-print" style="background:var(--warning); width:auto; padding:8px 12px; font-size:12px;">🔑 ፖስዎርድ ቀይር</button>
+            </div>
+
+            <div id="changePassBox" class="box-card no-print" style="display:none; max-width: 400px; margin: 15px auto; background: #fffbeb; border: 1px solid #fde68a;">
+                <h4 style="margin-top:0; color:#b45309;">የአስተዳዳሪ የይለፍ ቃል መቀየሪያ</h4>
+                <input type="password" id="newPassInput" placeholder="አዲስ የይለፍ ቃል ያስገቡ" style="margin-bottom: 10px;">
+                <button onclick="updateAdminPassword()" style="background:#b45309;">ፖስዎርድ አዘምን</button>
+            </div>
             
             <div class="box-card">
                 <div class="stats" style="margin-bottom: 10px;">
@@ -212,13 +221,33 @@
 
         window.checkAdminPassword = function() {
             const pass = document.getElementById('adminPassInput').value;
-            if(pass === "1234") {
+            // localStorage ውስጥ የተቀመጠ ፓስዎርድ ካለፈ ያነብል፣ ካልተቀመጠ በነባር 1234 ይጠቀማል
+            const savedPass = localStorage.getItem('adminPassword') || "1234";
+            
+            if(pass === savedPass) {
                 document.getElementById('adminLoginBox').style.display = 'none';
                 document.getElementById('adminDashboard').style.display = 'block';
                 loadAllStudents();
             } else {
                 document.getElementById('passError').style.display = 'block';
             }
+        }
+
+        window.togglePasswordBox = function() {
+            const box = document.getElementById('changePassBox');
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+
+        window.updateAdminPassword = function() {
+            const newPass = document.getElementById('newPassInput').value.trim();
+            if(!newPass) {
+                alert("እባክዎ አዲስ የይለፍ ቃል ያስገቡ!");
+                return;
+            }
+            localStorage.setItem('adminPassword', newPass);
+            alert("የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል! በቀጣይ በአዲሱ ፖስዎርድ ይገባሉ።");
+            document.getElementById('newPassInput').value = '';
+            document.getElementById('changePassBox').style.display = 'none';
         }
 
         window.saveStudentResult = function() {
@@ -283,7 +312,6 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    // Sort students by average descending for Ranking
                     studentsArray.sort((a, b) => parseFloat(b.average) - parseFloat(a.average));
 
                     let rankCounter = 1;
@@ -292,7 +320,6 @@
                         grandTotalAvg += parseFloat(s.average || 0);
                         if(classCounts[s.class] !== undefined) classCounts[s.class]++;
 
-                        // Filter check
                         if (selectedClass !== "ALL" && s.class !== selectedClass) {
                             return;
                         }
@@ -340,7 +367,7 @@
                 if(snapshot.exists()) {
                     const s = snapshot.val();
                     document.getElementById('studentId').value = s.id;
-                    document.getElementById('studentId').setAttribute('readonly', true); // ID እንዳይቀይሩት
+                    document.getElementById('studentId').setAttribute('readonly', true);
                     document.getElementById('studentName').value = s.name;
                     document.getElementById('studentSex').value = s.sex;
                     document.getElementById('studentClass').value = s.class;
@@ -420,7 +447,7 @@
                     `;
                 } else {
                     card.style.display = 'block';
-                    card.innerHTML = `<p style="color:red; text-align:center;"> የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
+                    card.innerHTML = `<p style="color:red; text-align:center;">❌ የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
                 }
             });
         }
