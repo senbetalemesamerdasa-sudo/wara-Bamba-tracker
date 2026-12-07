@@ -1,4 +1,4 @@
-
+የአስተዳደሩ ክፍል መስተካከሉ በጣም ጥሩ ዜና ነው\! አሁን 
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -39,10 +39,14 @@
         .result-item span { display: block; font-size: 12px; color: #64748b; }
         .result-item strong { font-size: 18px; color: var(--primary); }
         .highlight-box { background: #e0f2fe; border-color: #bae6fd; }
+        
         @media print {
-            .tabs, .no-print, .btn-print, .center-box { display: none !important; }
-            table { min-width: 100%; }
-            th:last-child, td:last-child { display: none; }
+            .tabs, .no-print, .btn-print, .center-box, .box-card.no-print { display: none !important; }
+            body { background: white; padding: 0; }
+            table { min-width: 100%; border: 1px solid #333; }
+            th, td { border: 1px solid #333; color: black; font-size: 11px; padding: 4px; }
+            th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; }
+            .no-print { display: none !important; }
         }
     </style>
 </head>
@@ -211,7 +215,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
 
-        // Event Listeners for Buttons (ይህ ክፍል አዝራሮቹ በመንካት መተግበራቸውን ሙሉ በሙሉ ያረጋግጣል)
         document.getElementById('btnStudentTab').addEventListener('click', () => showTab('studentTab'));
         document.getElementById('btnAdminTab').addEventListener('click', () => showTab('adminTab'));
         document.getElementById('loginBtn').addEventListener('click', checkAdminPassword);
@@ -256,7 +259,7 @@
                 return;
             }
             localStorage.setItem('adminPassword', newPass);
-            alert("የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል! በቀጣይ በአዲሱ ፖስዎርድ ይገባሉ።");
+            alert("የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!");
             document.getElementById('newPassInput').value = '';
             document.getElementById('changePassBox').style.display = 'none';
         }
@@ -323,8 +326,15 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    studentsArray.sort((a, b) => parseFloat(b.average) - parseFloat(a.average));
+                    // መጀመሪያ ተማሪዎችን በክፍላቸው እና በአማካያቸው (ከፍተኛ ወደ ዝቅተኛ) እናדרጃቸዋለን
+                    studentsArray.sort((a, b) => {
+                        if (parseInt(a.class) !== parseInt(b.class)) {
+                            return parseInt(a.class) - parseInt(b.class);
+                        }
+                        return parseFloat(b.average) - parseFloat(a.average);
+                    });
 
+                    // ለእያንዳንዱ ክፍል የተለየ የደረጃ (Rank) ቆጣሪ እንይዛለን
                     let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
 
                     let processedStudents = studentsArray.map(s => {
@@ -337,13 +347,15 @@
                     });
 
                     processedStudents.forEach((s) => {
+                        // የክፍል ማጣሪያ ሲመረጥ (የተመረጠው ክፍል ብቻ በሰንጠረዡ እንዲታይ እና እንዲቆጠር)
+                        if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
+                            if(classCounts[s.class] !== undefined) classCounts[s.class]++;
+                            return;
+                        }
+
                         totalStudents++;
                         grandTotalAvg += parseFloat(s.average || 0);
                         if(classCounts[s.class] !== undefined) classCounts[s.class]++;
-
-                        if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
-                            return;
-                        }
 
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
@@ -458,7 +470,7 @@
                             <div class="result-item"><span>ICT</span><strong>${s.ict}</strong></div>
                             <div class="result-item"><span>Sport</span><strong>${s.sport}</strong></div>
                             <div class="result-item"><span>V.Art</span><strong>${s.v_art}</strong></div>
-                            <div class="result-item">-ግ-<span>ግብረገብ</span><strong>${s.civics}</strong></div>
+                            <div class="result-item"><span>ግብረገብ</span><strong>${s.civics}</strong></div>
                         </div>
 
                         <div class="result-grid" style="margin-top:10px;">
