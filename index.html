@@ -1,4 +1,8 @@
+ይህንን ችግር በትክክል ተረድቻለሁ\! **"አስተካክል (Edit)"** እና **"ሰርዝ (Delete)"** አዝራሮች በመረጃ ሠንጠረዡ ውስጥ ስላልሰሩ እና የክፍል ማጣሪያው/ዕይታው (Class View/Filter) ላይ ክፍተት ስለተፈጠረ፣ እነዚህን ሁለቱን ዋና ዋና ችግሮች በአንድ ላይ አስተካክዬዋለሁ።
 
+አዲሱን እና ሙሉውን ኮድ ከዚህ በታች አስቀምጥላችኋለሁ። እባክዎ ይህንን ሙሉ ኮድ ኮፒ (Copy) አድርገው በ GitHub ላይ ባለው **`index.html`** ፋይል ውስጥ አሮጌውን ሙሉ በሙሉ አጥፍተው (Paste) አድርገው ያስቀምጡት፦
+
+```html
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -24,8 +28,8 @@
         .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 15px; }
         input, select, button { padding: 12px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
         button { background: var(--secondary); color: white; font-weight: bold; border: none; cursor: pointer; }
-        .btn-delete { background: #ef4444; width: auto; padding: 6px 10px; font-size: 12px; margin-right: 4px; }
-        .btn-edit { background: var(--warning); width: auto; padding: 6px 10px; font-size: 12px; color: white; }
+        .btn-delete { background: #ef4444; width: auto; padding: 6px 10px; font-size: 12px; margin-right: 4px; cursor: pointer; }
+        .btn-edit { background: #f59e0b; width: auto; padding: 6px 10px; font-size: 12px; color: white; cursor: pointer; }
         .btn-print { background: #0d9488; }
         .table-container { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1600px; }
@@ -46,7 +50,6 @@
             table { min-width: 100%; border: 1px solid #333; }
             th, td { border: 1px solid #333; color: black; font-size: 11px; padding: 4px; }
             th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; }
-            .no-print { display: none !important; }
         }
     </style>
 </head>
@@ -326,7 +329,7 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    // መጀመሪያ ተማሪዎችን በክፍላቸው እና በአማካያቸው (ከፍተኛ ወደ ዝቅተኛ) እናדרጃቸዋለን
+                    // 1. መጀመሪያ ተማሪዎችን በክፍላቸው እና በአማካያቸው (ከፍተኛ ወደ ዝቅተኛ) እናדרጃቸዋለን
                     studentsArray.sort((a, b) => {
                         if (parseInt(a.class) !== parseInt(b.class)) {
                             return parseInt(a.class) - parseInt(b.class);
@@ -334,7 +337,7 @@
                         return parseFloat(b.average) - parseFloat(a.average);
                     });
 
-                    // ለእያንዳንዱ ክፍል የተለየ የደረጃ (Rank) ቆጣሪ እንይዛለን
+                    // 2. ለእያንዳንዱ ክፍል የተለየ የደረጃ (Rank) ቆጣሪ እንይዛለን
                     let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
 
                     let processedStudents = studentsArray.map(s => {
@@ -347,15 +350,16 @@
                     });
 
                     processedStudents.forEach((s) => {
-                        // የክፍል ማጣሪያ ሲመረጥ (የተመረጠው ክፍል ብቻ በሰንጠረዡ እንዲታይ እና እንዲቆጠር)
+                        // የክፍል ብዛት ሁልጊዜ እንዲሰላ
+                        if(classCounts[s.class] !== undefined) classCounts[s.class]++;
+
+                        // የክፍል ማጣሪያ ሲመረጥ የተመረጠውን ክፍል ብቻ እናሳያለን
                         if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
-                            if(classCounts[s.class] !== undefined) classCounts[s.class]++;
                             return;
                         }
 
                         totalStudents++;
                         grandTotalAvg += parseFloat(s.average || 0);
-                        if(classCounts[s.class] !== undefined) classCounts[s.class]++;
 
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
@@ -379,11 +383,24 @@
                             <td><strong>${s.total}</strong></td>
                             <td><strong>${s.average}</strong></td>
                             <td class="no-print">
-                                <button type="button" class="btn-edit" onclick="editStudent('${s.id}')">አስተካክል</button>
-                                <button type="button" class="btn-delete" onclick="deleteStudent('${s.id}')">ሰርዝ</button>
+                                <button type="button" class="btn-edit" data-id="${s.id}">አስተካክል</button>
+                                <button type="button" class="btn-delete" data-id="${s.id}">ሰርዝ</button>
                             </td>
                         `;
                         tbody.appendChild(tr);
+                    });
+
+                    // አስተካክል እና ሰርዝ አዝራሮች በአስተማማኝ ሁኔታ እንዲሰሩ EventListeners ተሰጥቷቸዋል
+                    document.querySelectorAll('.btn-edit').forEach(button => {
+                        button.addEventListener('click', function() {
+                            editStudent(this.getAttribute('data-id'));
+                        });
+                    });
+
+                    document.querySelectorAll('.btn-delete').forEach(button => {
+                        button.addEventListener('click', function() {
+                            deleteStudent(this.getAttribute('data-id'));
+                        });
                     });
                 }
 
@@ -395,7 +412,7 @@
             });
         }
 
-        window.editStudent = function(id) {
+        function editStudent(id) {
             get(child(ref(db), 'students/' + id)).then((snapshot) => {
                 if(snapshot.exists()) {
                     const s = snapshot.val();
@@ -423,15 +440,18 @@
             });
         }
 
-        window.deleteStudent = function(id) {
+        function deleteStudent(id) {
             if(confirm("ይህንን ተማሪ ማጥፋት ይፈልጋሉ?")) {
                 remove(ref(db, 'students/' + id)).then(() => {
                     loadAllStudents();
+                    alert("ተማሪው በተሳካ ሁኔታ ተሰርዟል!");
+                }).catch((error) => {
+                    alert("ማጥፋት አልተቻለም: " + error.message);
                 });
             }
         }
 
-        window.clearAllData = function() {
+        function clearAllData() {
             if(confirm("ሁሉንም የተማሪዎች መረጃ ማጥፋት ይፈልጋሉ?")) {
                 set(ref(db, 'students'), null).then(() => {
                     loadAllStudents();
@@ -487,3 +507,6 @@
     </script>
 </body>
 </html>
+```
+
+Citations: [[1]](https://www.google.com/search?q=https://github.com/seid383/butajira_unemployment), [[2]](https://www.google.com/search?q=https://github.com/seid383/butajira_unemployment)
