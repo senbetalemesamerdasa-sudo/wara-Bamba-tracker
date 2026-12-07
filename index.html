@@ -221,7 +221,6 @@
 
         window.checkAdminPassword = function() {
             const pass = document.getElementById('adminPassInput').value;
-            // localStorage ውስጥ የተቀመጠ ፓስዎርድ ካለፈ ያነብል፣ ካልተቀመጠ በነባር 1234 ይጠቀማል
             const savedPass = localStorage.getItem('adminPassword') || "1234";
             
             if(pass === savedPass) {
@@ -312,21 +311,33 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    studentsArray.sort((a, b) => parseFloat(b.average) - parseFloat(a.average));
+                    // 1. መጀመሪያ ተማሪዎችን በክፍላቸው እና ከዚያ በአማካያቸው (ከፍተኛ ወደ ዝቅተኛ) እናደርጃቸዋለን
+                    studentsArray.sort((a, b) => {
+                        if (parseInt(a.class) !== parseInt(b.class)) {
+                            return parseInt(a.class) - parseInt(b.class);
+                        }
+                        return parseFloat(b.average) - parseFloat(a.average);
+                    });
 
-                    let rankCounter = 1;
+                    // 2. ለእያንዳንዱ ክፍል የተለየ የደረጃ (Rank) ቆጣሪ እንይዛለን
+                    let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
+
                     studentsArray.forEach((s) => {
                         totalStudents++;
                         grandTotalAvg += parseFloat(s.average || 0);
                         if(classCounts[s.class] !== undefined) classCounts[s.class]++;
 
-                        if (selectedClass !== "ALL" && s.class !== selectedClass) {
+                        // የራሱን የክፍል ደረጃ እንሰጣለን
+                        let currentRank = classRanks[s.class]++;
+
+                        // የክፍል ማጣሪያ ሲመረጥ (ጥብቅ ማወዳደሪያ እንዲሆን String ን ወደ Number ቀይረናል)
+                        if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
                             return;
                         }
 
                         const tr = document.createElement('tr');
                         tr.innerHTML = `
-                            <td><strong style="color:var(--primary);">#${rankCounter++}</strong></td>
+                            <td><strong style="color:var(--primary);">#${currentRank}</strong></td>
                             <td><b>${s.id}</b></td>
                             <td>${s.name}</td>
                             <td>${s.sex}</td>
