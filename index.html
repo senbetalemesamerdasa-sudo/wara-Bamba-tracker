@@ -166,7 +166,7 @@
                         </select>
                     </div>
                     <div style="flex: 1; text-align: right;">
-                        <button type="button" id="printBtn" class="btn-print" style="margin-top: 20px;">🖨️ ሪፖርት አትም</button>
+                        <button type="button" id="printBtn" class="btn-print" style="margin-top: 20px;">🖨️ ሪፖርት አትም / ፕሪንት</button>
                     </div>
                 </div>
                 <div class="table-container">
@@ -223,7 +223,14 @@
         document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
         document.getElementById('searchBtn').addEventListener('click', searchStudentResult);
         document.getElementById('filterClass').addEventListener('change', loadAllStudents);
-        document.getElementById('printBtn').addEventListener('click', () => window.print());
+        
+        // የተስተካከለው የህትመት ትዕዛዝ (በጣም አስተማማኝ እንዲሆን ተደርጓል)
+        document.getElementById('printBtn').addEventListener('click', () => {
+            window.focus();
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        });
 
         function showTab(tabId) {
             document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -466,7 +473,6 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    // ተማሪዎችን በክፍል እና በአማካይ ደረጃ እናדרጃቸዋለን
                     studentsArray.sort((a, b) => {
                         if (parseInt(a.class) !== parseInt(b.class)) {
                             return parseInt(a.class) - parseInt(b.class);
