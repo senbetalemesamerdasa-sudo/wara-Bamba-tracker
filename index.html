@@ -325,7 +325,6 @@
                         studentsArray.push(childSnapshot.val());
                     });
 
-                    // 1. መጀመሪያ ተማሪዎችን በክፍላቸው እና በአማካያቸው (ከፍተኛ ወደ ዝቅተኛ) እናדרጃቸዋለን
                     studentsArray.sort((a, b) => {
                         if (parseInt(a.class) !== parseInt(b.class)) {
                             return parseInt(a.class) - parseInt(b.class);
@@ -333,7 +332,6 @@
                         return parseFloat(b.average) - parseFloat(a.average);
                     });
 
-                    // 2. ለእያንዳንዱ ክፍል የተለየ የደረጃ (Rank) ቆጣሪ እንይዛለን
                     let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
 
                     let processedStudents = studentsArray.map(s => {
@@ -346,10 +344,8 @@
                     });
 
                     processedStudents.forEach((s) => {
-                        // የክፍል ብዛት ሁልጊዜ እንዲሰላ
                         if(classCounts[s.class] !== undefined) classCounts[s.class]++;
 
-                        // የክፍል ማጣሪያ ሲመረጥ የተመረጠውን ክፍል ብቻ እናሳያለን
                         if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
                             return;
                         }
@@ -386,7 +382,6 @@
                         tbody.appendChild(tr);
                     });
 
-                    // አስተካክል እና ሰርዝ አዝራሮች በአስተማማኝ ሁኔታ እንዲሰሩ EventListeners ተሰጥቷቸዋል
                     document.querySelectorAll('.btn-edit').forEach(button => {
                         button.addEventListener('click', function() {
                             editStudent(this.getAttribute('data-id'));
@@ -464,39 +459,73 @@
                 return;
             }
 
-            get(child(ref(db), 'students/' + searchId)).then((snapshot) => {
+            get(child(ref(db), 'students')).then((snapshot) => {
                 if (snapshot.exists()) {
-                    const s = snapshot.val();
-                    card.style.display = 'block';
-                    card.innerHTML = `
-                        <h3 style="color:var(--primary); text-align:center; margin-top:0;">🏫 ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት</h3>
-                        <hr style="border:0; border-top:1px solid #e2e8f0; margin-bottom:15px;">
-                        <p><b>የተማሪ ስም:</b> ${s.name}</p>
-                        <p><b>መለያ ቁጥር (ID):</b> ${s.id} | <b>ክፍል:</b> ${s.class}ኛ | <b>ጾታ:</b> ${s.sex}</p>
-                        
-                        <div class="result-grid">
-                            <div class="result-item"><span>ካፊኖኛ</span><strong>${s.kafi}</strong></div>
-                            <div class="result-item"><span>አማርኛ</span><strong>${s.amh}</strong></div>
-                            <div class="result-item"><span>English</span><strong>${s.eng}</strong></div>
-                            <div class="result-item"><span>Mathematics</span><strong>${s.math}</strong></div>
-                            <div class="result-item"><span>Gen.Science</span><strong>${s.sci}</strong></div>
-                            <div class="result-item"><span>Social</span><strong>${s.soc}</strong></div>
-                            <div class="result-item"><span>Citizenship</span><strong>${s.cit}</strong></div>
-                            <div class="result-item"><span>CTE</span><strong>${s.cte}</strong></div>
-                            <div class="result-item"><span>ICT</span><strong>${s.ict}</strong></div>
-                            <div class="result-item"><span>Sport</span><strong>${s.sport}</strong></div>
-                            <div class="result-item"><span>V.Art</span><strong>${s.v_art}</strong></div>
-                            <div class="result-item"><span>ግብረገብ</span><strong>${s.civics}</strong></div>
-                        </div>
+                    let studentsArray = [];
+                    snapshot.forEach((childSnapshot) => {
+                        studentsArray.push(childSnapshot.val());
+                    });
 
-                        <div class="result-grid" style="margin-top:10px;">
-                            <div class="result-item highlight-box"><span>ጠቅላላ ውጤት</span><strong>${s.total}</strong></div>
-                            <div class="result-item highlight-box"><span>አማካይ (Average)</span><strong>${s.average}</strong></div>
-                        </div>
-                    `;
+                    // ተማሪዎችን በክፍል እና በአማካይ ደረጃ እናדרጃቸዋለን
+                    studentsArray.sort((a, b) => {
+                        if (parseInt(a.class) !== parseInt(b.class)) {
+                            return parseInt(a.class) - parseInt(b.class);
+                        }
+                        return parseFloat(b.average) - parseFloat(a.average);
+                    });
+
+                    let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
+                    let studentRank = "-";
+                    let foundStudent = null;
+
+                    studentsArray.forEach((s) => {
+                        let clsKey = parseInt(s.class);
+                        let rank = classRanks[clsKey] || 1;
+                        if(classRanks[clsKey] !== undefined) {
+                            classRanks[clsKey]++;
+                        }
+                        if(s.id === searchId) {
+                            foundStudent = s;
+                            studentRank = rank;
+                        }
+                    });
+
+                    if (foundStudent) {
+                        card.style.display = 'block';
+                        card.innerHTML = `
+                            <h3 style="color:var(--primary); text-align:center; margin-top:0;">🏫 ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት</h3>
+                            <hr style="border:0; border-top:1px solid #e2e8f0; margin-bottom:15px;">
+                            <p><b>የተማሪ ስም:</b> ${foundStudent.name}</p>
+                            <p><b>መለያ ቁጥር (ID):</b> ${foundStudent.id} | <b>ክፍል:</b> ${foundStudent.class}ኛ | <b>ጾታ:</b> ${foundStudent.sex}</p>
+                            
+                            <div class="result-grid">
+                                <div class="result-item"><span>ካፊኖኛ</span><strong>${foundStudent.kafi}</strong></div>
+                                <div class="result-item"><span>አማርኛ</span><strong>${foundStudent.amh}</strong></div>
+                                <div class="result-item"><span>English</span><strong>${foundStudent.eng}</strong></div>
+                                <div class="result-item"><span>Mathematics</span><strong>${foundStudent.math}</strong></div>
+                                <div class="result-item"><span>Gen.Science</span><strong>${foundStudent.sci}</strong></div>
+                                <div class="result-item"><span>Social</span><strong>${foundStudent.soc}</strong></div>
+                                <div class="result-item"><span>Citizenship</span><strong>${foundStudent.cit}</strong></div>
+                                <div class="result-item"><span>CTE</span><strong>${foundStudent.cte}</strong></div>
+                                <div class="result-item"><span>ICT</span><strong>${foundStudent.ict}</strong></div>
+                                <div class="result-item"><span>Sport</span><strong>${foundStudent.sport}</strong></div>
+                                <div class="result-item"><span>V.Art</span><strong>${foundStudent.v_art}</strong></div>
+                                <div class="result-item"><span>ግብረገብ</span><strong>${foundStudent.civics}</strong></div>
+                            </div>
+
+                            <div class="result-grid" style="margin-top:10px;">
+                                <div class="result-item highlight-box"><span>ጠቅላላ ውጤት</span><strong>${foundStudent.total}</strong></div>
+                                <div class="result-item highlight-box"><span>አማካይ (Average)</span><strong>${foundStudent.average}</strong></div>
+                                <div class="result-item highlight-box" style="background:#d1fae5; border-color:#a7f3d0;"><span>ክፍል ደረጃ (Rank)</span><strong style="color:#047857;">#${studentRank}</strong></div>
+                            </div>
+                        `;
+                    } else {
+                        card.style.display = 'block';
+                        card.innerHTML = `<p style="color:red; text-align:center;">❌ የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
+                    }
                 } else {
                     card.style.display = 'block';
-                    card.innerHTML = `<p style="color:red; text-align:center;">❌ የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
+                    card.innerHTML = `<p style="color:red; text-align:center;">❌ ምንም የተማሪ መረጃ የለም!</p>`;
                 }
             });
         }
