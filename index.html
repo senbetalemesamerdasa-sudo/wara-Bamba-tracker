@@ -133,16 +133,19 @@
                         <option value="8">8ኛ ክፍል</option>
                     </select>
                     <select id="studentYear">
-                        <option value="2018">2018 ዓ.ም</option>
                         <option value="2019" selected>2019 ዓ.ም</option>
                         <option value="2020">2020 ዓ.ም</option>
                         <option value="2021">2021 ዓ.ም</option>
+                        <option value="2022">2022 ዓ.ም</option>
+                        <option value="2023">2023 ዓ.ም</option>
+                        <option value="2024">2024 ዓ.ም</option>
+                        <option value="2025">2025 ዓ.ም</option>
                     </select>
                 </div>
 
                 <h4>የተማሪ ውጤቶች (ከ 100)</h4>
                 <div class="subject-grid">
-                    <input type="number" id="kafi" min="0" max="100" placeholder="ካፊኖኛ">
+                    <input type="number" id="kafi" min="0" max="100" placeholder="Kafinono">
                     <input type="number" id="amh" min="0" max="100" placeholder="አማርኛ">
                     <input type="number" id="eng" min="0" max="100" placeholder="English">
                     <input type="number" id="math" min="0" max="100" placeholder="Mathematics">
@@ -164,10 +167,13 @@
                         <label style="font-size: 13px; font-weight: bold; color: var(--primary);">ዓመተ ምህረት (Academic Year):</label>
                         <select id="filterYear" style="margin-top: 5px;">
                             <option value="ALL">ሁሉም ዓመታት (All Years)</option>
-                            <option value="2018">2018 ዓ.ም</option>
                             <option value="2019">2019 ዓ.ም</option>
                             <option value="2020">2020 ዓ.ም</option>
                             <option value="2021">2021 ዓ.ም</option>
+                            <option value="2022">2022 ዓ.ም</option>
+                            <option value="2023">2023 ዓ.ም</option>
+                            <option value="2024">2024 ዓ.ም</option>
+                            <option value="2025">2025 ዓ.ም</option>
                         </select>
                     </div>
                     <div style="flex: 1;">
@@ -198,7 +204,7 @@
                                 <th>ጾታ</th>
                                 <th>ክፍል</th>
                                 <th>ዓ.ም</th>
-                                <th>ካፊኖኛ</th>
+                                <th>Kafinono</th>
                                 <th>አማርኛ</th>
                                 <th>English</th>
                                 <th>Mathematics</th>
@@ -305,7 +311,7 @@
             }
 
             const subjects = {
-                "ካፊኖኛ": parseFloat(document.getElementById('kafi').value) || 0,
+                "Kafinono": parseFloat(document.getElementById('kafi').value) || 0,
                 "አማርኛ": parseFloat(document.getElementById('amh').value) || 0,
                 "English": parseFloat(document.getElementById('eng').value) || 0,
                 "Mathematics": parseFloat(document.getElementById('math').value) || 0,
@@ -335,7 +341,7 @@
                 sex,
                 class: cls,
                 year,
-                kafi: subjects["ካፊኖኛ"],
+                kafi: subjects["Kafinono"],
                 amh: subjects["አማርኛ"],
                 eng: subjects["English"],
                 math: subjects["Mathematics"],
@@ -573,7 +579,7 @@
                             <p><b>መለያ ቁጥር (ID):</b> ${foundStudent.id} | <b>ክፍል:</b> ${foundStudent.class}ኛ | <b>ዓ.ም:</b> ${studentYear} | <b>ጾታ:</b> ${foundStudent.sex}</p>
                             
                             <div class="result-grid">
-                                <div class="result-item"><span>ካፊኖኛ</span><strong>${foundStudent.kafi}</strong></div>
+                                <div class="result-item"><span>Kafinono</span><strong>${foundStudent.kafi}</strong></div>
                                 <div class="result-item"><span>አማርኛ</span><strong>${foundStudent.amh}</strong></div>
                                 <div class="result-item"><span>English</span><strong>${foundStudent.eng}</strong></div>
                                 <div class="result-item"><span>Mathematics</span><strong>${foundStudent.math}</strong></div>
