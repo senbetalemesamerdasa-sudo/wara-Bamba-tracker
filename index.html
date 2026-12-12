@@ -42,11 +42,13 @@
         .edit-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; font-size: 13px; }
 
         @media print {
+            @page { size: landscape; margin: 10mm; }
             .tabs, .no-print, .btn-print, .center-box, .box-card.no-print, .edit-banner { display: none !important; }
             body { background: white; padding: 0; }
-            table { min-width: 100%; border: 1px solid #333; }
-            th, td { border: 1px solid #333; color: black; font-size: 11px; padding: 4px; }
-            th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; }
+            .table-container { overflow: visible !important; }
+            table { min-width: 100% !important; width: 100% !important; border-collapse: collapse; border: 1px solid #333; }
+            th, td { border: 1px solid #333; color: black; font-size: 10px; padding: 3px; word-wrap: break-word; }
+            th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -98,7 +100,6 @@
                 <div class="stats" style="margin-bottom: 10px;">
                     <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
                     <span><strong>አጠቃላይ አማካይ:</strong> <span id="classAvg">0</span></span>
-                    <button type="button" id="clearAllBtn" class="no-print" style="background:var(--danger); width:auto; padding:8px 12px; font-size:12px;">🗑️ ሁሉንም አጥፋ</button>
                 </div>
                 <div style="border-top: 1px solid #e2e8f0; padding-top: 10px;">
                     <strong style="font-size: 13px; color: #475569;">በክፍል ደረጃ የተመዘገቡ ተማሪዎች ብዛት፦</strong>
@@ -384,7 +385,6 @@
             };
 
             try {
-                // If editing and ID changed, remove old ID node first
                 if (editingOriginalId && editingOriginalId !== rawId) {
                     await fetch(`${FIREBASE_URL}/students/${encodeURIComponent(editingOriginalId)}.json`, {
                         method: "DELETE"
@@ -449,17 +449,6 @@
                 alert("❌ ማጥፋት አልተቻለም!");
             }
         };
-
-        document.getElementById("clearAllBtn").addEventListener("click", async () => {
-            if (!confirm("ሁሉንም የተማሪ መረጃዎች በእርግጥ ማጥፋት ይፈልጋሉ?")) return;
-            try {
-                await fetch(`${FIREBASE_URL}/students.json`, { method: "DELETE" });
-                resetFormDefaults();
-                await fetchStudents();
-            } catch (err) {
-                alert("❌ ሁሉንም ማጥፋት አልተቻለም!");
-            }
-        });
 
         function computeRanks(list) {
             const sorted = [...list].sort((a, b) => (b.total || 0) - (a.total || 0));
