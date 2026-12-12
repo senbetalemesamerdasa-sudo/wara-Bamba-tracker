@@ -25,7 +25,7 @@
         input, select, button { padding: 12px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
         button { background: var(--secondary); color: white; font-weight: bold; border: none; cursor: pointer; }
         .btn-delete { background: #ef4444; width: auto; padding: 6px 10px; font-size: 12px; margin-right: 4px; cursor: pointer; }
-        .btn-edit { background: #f59e0b; width: auto; padding: 6px 10px; font-size: 12px; color: white; cursor: pointer; }
+        .btn-edit { background: #f59e0b; width: auto; padding: 6px 10px; font-size: 12px; color: white; cursor: pointer; margin-right: 4px; }
         .btn-print { background: #0d9488; }
         .table-container { overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1650px; }
@@ -39,9 +39,10 @@
         .result-item span { display: block; font-size: 12px; color: #64748b; }
         .result-item strong { font-size: 18px; color: var(--primary); }
         .highlight-box { background: #e0f2fe; border-color: #bae6fd; }
-        
+        .edit-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; padding: 10px; border-radius: 6px; margin-bottom: 10px; display: none; font-size: 13px; }
+
         @media print {
-            .tabs, .no-print, .btn-print, .center-box, .box-card.no-print { display: none !important; }
+            .tabs, .no-print, .btn-print, .center-box, .box-card.no-print, .edit-banner { display: none !important; }
             body { background: white; padding: 0; }
             table { min-width: 100%; border: 1px solid #333; }
             th, td { border: 1px solid #333; color: black; font-size: 11px; padding: 4px; }
@@ -60,7 +61,7 @@
     <div id="studentTab" class="tab-content active">
         <h2 style="text-align:center; color:var(--primary);">🏫 ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት</h2>
         <h4 style="text-align:center; color:#64748b; margin-top:-10px;">የተማሪ ውጤት ማያ (Student Portal)</h4>
-        
+
         <div class="box-card center-box">
             <p>ውጤትዎን ለማየት <b>የተማሪ መለያ ቁጥርዎን (ID)</b> ያስገቡ</p>
             <input type="text" id="searchId" placeholder="ለምሳሌ፡ WB-01" style="text-transform: uppercase;">
@@ -92,7 +93,7 @@
                 <input type="password" id="newPassInput" placeholder="አዲስ የይለፍ ቃል ያስገቡ" style="margin-bottom: 10px;">
                 <button type="button" id="updatePassBtn" style="background:#b45309;">ፖስዎርድ አዘምን</button>
             </div>
-            
+
             <div class="box-card">
                 <div class="stats" style="margin-bottom: 10px;">
                     <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
@@ -115,6 +116,9 @@
             </div>
 
             <div class="box-card no-print">
+                <div id="editNotice" class="edit-banner">
+                    ✏️ <strong>የማስተካከያ ሁነታ፡</strong> የተማሪውን <strong>ID</strong> መቀየር ይችላሉ። <button type="button" id="cancelEditBtn" style="background:#64748b; width:auto; padding:4px 8px; font-size:11px; margin-left:8px;">ሰርዝ (Cancel)</button>
+                </div>
                 <div class="input-row">
                     <input type="text" id="studentId" placeholder="ID (ለምሳሌ: WB-01)" style="text-transform:uppercase;">
                     <input type="text" id="studentName" placeholder="ሙሉ ስም">
@@ -141,6 +145,10 @@
                         <option value="2024">2024 ዓ.ም</option>
                         <option value="2025">2025 ዓ.ም</option>
                     </select>
+                    <select id="studentSemester">
+                        <option value="1st" selected>1ኛ ሴሚስተር (1st Semester)</option>
+                        <option value="2nd">2ኛ ሴሚስተር (2nd Semester)</option>
+                    </select>
                 </div>
 
                 <h4>የተማሪ ውጤቶች (ከ 100)</h4>
@@ -166,7 +174,7 @@
                     <div style="flex: 1;">
                         <label style="font-size: 13px; font-weight: bold; color: var(--primary);">ዓመተ ምህረት (Academic Year):</label>
                         <select id="filterYear" style="margin-top: 5px;">
-                            <option value="ALL">ሁሉም ዓመታት (All Years)</option>
+                            <option value="ALL" selected>ሁሉም ዓመታት (All Years)</option>
                             <option value="2019">2019 ዓ.ም</option>
                             <option value="2020">2020 ዓ.ም</option>
                             <option value="2021">2021 ዓ.ም</option>
@@ -174,6 +182,14 @@
                             <option value="2023">2023 ዓ.ም</option>
                             <option value="2024">2024 ዓ.ም</option>
                             <option value="2025">2025 ዓ.ም</option>
+                        </select>
+                    </div>
+                    <div style="flex: 1;">
+                        <label style="font-size: 13px; font-weight: bold; color: var(--primary);">ሴሚስተር (Semester):</label>
+                        <select id="filterSemester" style="margin-top: 5px;">
+                            <option value="ALL" selected>ሁሉም ሴሚስተሮች</option>
+                            <option value="1st">1ኛ ሴሚስተር</option>
+                            <option value="2nd">2ኛ ሴሚስተር</option>
                         </select>
                     </div>
                     <div style="flex: 1;">
@@ -194,421 +210,384 @@
                         <button type="button" id="printBtn" class="btn-print" style="margin-top: 20px;">🖨️ ሪፖርት አትም / ፕሪንት</button>
                     </div>
                 </div>
+
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
-                                <th>ደረጃ (Rank)</th>
                                 <th>ID</th>
                                 <th>ሙሉ ስም</th>
                                 <th>ጾታ</th>
                                 <th>ክፍል</th>
                                 <th>ዓ.ም</th>
+                                <th>ሴሚስተር</th>
                                 <th>Kafinono</th>
                                 <th>አማርኛ</th>
                                 <th>English</th>
-                                <th>Mathematics</th>
-                                <th>Gen.Science</th>
+                                <th>Math</th>
+                                <th>Sci/KMS</th>
                                 <th>Social</th>
-                                <th>Citizenship</th>
+                                <th>Cit</th>
                                 <th>CTE</th>
                                 <th>ICT</th>
                                 <th>Sport</th>
                                 <th>V.Art</th>
-                                <th>ግብረገብ</th>
+                                <th>Civics</th>
                                 <th>ድምር</th>
                                 <th>አማካይ</th>
-                                <th class="no-print">እርምጃ (Actions)</th>
+                                <th>ደረጃ</th>
+                                <th class="no-print">ድርጊት</th>
                             </tr>
                         </thead>
-                        <tbody id="studentTableBody">
-                            <!-- Data rows will load here -->
-                        </tbody>
+                        <tbody id="studentsTableBody"></tbody>
                     </table>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Firebase Scripts -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getDatabase, ref, set, get, remove, child } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+    <script>
+        const FIREBASE_URL = "https://wara-bamba-school-default-rtdb.firebaseio.com";
+        const SUBJECTS = ["kafi", "amh", "eng", "math", "sci", "soc", "cit", "cte", "ict", "sport", "v_art", "civics"];
+        const DEFAULT_YEAR = "2019";
+        const DEFAULT_SEMESTER = "1st";
 
-        const firebaseConfig = {
-            databaseURL: "https://wara-bamba-school-default-rtdb.firebaseio.com/"
-        };
+        let studentsData = {};
+        let editingOriginalId = null;
 
-        const app = initializeApp(firebaseConfig);
-        const db = getDatabase(app);
+        // Tab Switching
+        const btnStudentTab = document.getElementById("btnStudentTab");
+        const btnAdminTab = document.getElementById("btnAdminTab");
+        const studentTab = document.getElementById("studentTab");
+        const adminTab = document.getElementById("adminTab");
 
-        document.getElementById('btnStudentTab').addEventListener('click', () => showTab('studentTab'));
-        document.getElementById('btnAdminTab').addEventListener('click', () => showTab('adminTab'));
-        document.getElementById('loginBtn').addEventListener('click', checkAdminPassword);
-        document.getElementById('togglePassBtn').addEventListener('click', togglePasswordBox);
-        document.getElementById('updatePassBtn').addEventListener('click', updateAdminPassword);
-        document.getElementById('saveBtn').addEventListener('click', saveStudentResult);
-        document.getElementById('clearAllBtn').addEventListener('click', clearAllData);
-        document.getElementById('searchBtn').addEventListener('click', searchStudentResult);
-        document.getElementById('filterClass').addEventListener('change', loadAllStudents);
-        document.getElementById('filterYear').addEventListener('change', loadAllStudents);
-        
-        document.getElementById('printBtn').addEventListener('click', () => {
-            window.focus();
-            setTimeout(() => {
-                window.print();
-            }, 300);
+        btnStudentTab.addEventListener("click", () => {
+            btnStudentTab.classList.add("active");
+            btnAdminTab.classList.remove("active");
+            studentTab.classList.add("active");
+            adminTab.classList.remove("active");
         });
 
-        function showTab(tabId) {
-            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            if(tabId === 'studentTab') document.getElementById('btnStudentTab').classList.add('active');
-            if(tabId === 'adminTab') document.getElementById('btnAdminTab').classList.add('active');
+        btnAdminTab.addEventListener("click", () => {
+            btnAdminTab.classList.add("active");
+            btnStudentTab.classList.remove("active");
+            adminTab.classList.add("active");
+            studentTab.classList.remove("active");
+        });
+
+        // Password Management
+        function getAdminPass() {
+            return localStorage.getItem("wbAdminPass") || "1234";
         }
 
-        function checkAdminPassword() {
-            const pass = document.getElementById('adminPassInput').value;
-            const savedPass = localStorage.getItem('adminPassword') || "1234";
-            
-            if(pass === savedPass) {
-                document.getElementById('adminLoginBox').style.display = 'none';
-                document.getElementById('adminDashboard').style.display = 'block';
-                loadAllStudents();
+        document.getElementById("loginBtn").addEventListener("click", () => {
+            const entered = document.getElementById("adminPassInput").value;
+            if (entered === getAdminPass()) {
+                document.getElementById("adminLoginBox").style.display = "none";
+                document.getElementById("adminDashboard").style.display = "block";
+                document.getElementById("passError").style.display = "none";
+                resetFormDefaults();
+                fetchStudents();
             } else {
-                document.getElementById('passError').style.display = 'block';
+                document.getElementById("passError").style.display = "block";
             }
-        }
+        });
 
-        function togglePasswordBox() {
-            const box = document.getElementById('changePassBox');
-            box.style.display = box.style.display === 'none' ? 'block' : 'none';
-        }
+        document.getElementById("togglePassBtn").addEventListener("click", () => {
+            const box = document.getElementById("changePassBox");
+            box.style.display = box.style.display === "none" ? "block" : "none";
+        });
 
-        function updateAdminPassword() {
-            const newPass = document.getElementById('newPassInput').value.trim();
-            if(!newPass) {
+        document.getElementById("updatePassBtn").addEventListener("click", () => {
+            const newPass = document.getElementById("newPassInput").value.trim();
+            if (!newPass) {
                 alert("እባክዎ አዲስ የይለፍ ቃል ያስገቡ!");
                 return;
             }
-            localStorage.setItem('adminPassword', newPass);
-            alert("የአስተዳዳሪ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!");
-            document.getElementById('newPassInput').value = '';
-            document.getElementById('changePassBox').style.display = 'none';
+            localStorage.setItem("wbAdminPass", newPass);
+            document.getElementById("newPassInput").value = "";
+            document.getElementById("changePassBox").style.display = "none";
+            alert("✅ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!");
+        });
+
+        // Ensure ID field is always editable when needed
+        function unlockIdField() {
+            const idInput = document.getElementById("studentId");
+            idInput.readOnly = false;
+            idInput.disabled = false;
         }
 
-        function saveStudentResult() {
-            const id = document.getElementById('studentId').value.trim().toUpperCase();
-            const name = document.getElementById('studentName').value.trim();
-            const sex = document.getElementById('studentSex').value;
-            const cls = document.getElementById('studentClass').value;
-            const year = document.getElementById('studentYear').value;
+        function resetFormDefaults() {
+            editingOriginalId = null;
+            document.getElementById("editNotice").style.display = "none";
+            const idInput = document.getElementById("studentId");
+            unlockIdField();
+            idInput.value = "";
+            document.getElementById("studentName").value = "";
+            document.getElementById("studentSex").value = "M";
+            document.getElementById("studentClass").value = "1";
+            document.getElementById("studentYear").value = DEFAULT_YEAR;
+            document.getElementById("studentSemester").value = DEFAULT_SEMESTER;
+            SUBJECTS.forEach(s => {
+                document.getElementById(s).value = "";
+            });
+        }
 
-            if (!id || !name) {
-                alert("እባክዎ መለያ ቁጥር (ID) እና ስም ያስገቡ!");
+        document.getElementById("cancelEditBtn").addEventListener("click", resetFormDefaults);
+
+        // Firebase CRUD
+        async function fetchStudents() {
+            try {
+                const res = await fetch(`${FIREBASE_URL}/students.json`);
+                const data = await res.json();
+                studentsData = data || {};
+                renderAll();
+            } catch (err) {
+                console.error("Error loading data:", err);
+            }
+        }
+
+        document.getElementById("saveBtn").addEventListener("click", async () => {
+            unlockIdField();
+            const rawId = document.getElementById("studentId").value.trim().toUpperCase();
+            const name = document.getElementById("studentName").value.trim();
+            const sex = document.getElementById("studentSex").value;
+            const cls = document.getElementById("studentClass").value;
+            const year = document.getElementById("studentYear").value || DEFAULT_YEAR;
+            const semester = document.getElementById("studentSemester").value || DEFAULT_SEMESTER;
+
+            if (!rawId || !name) {
+                alert("እባክዎ የተማሪ ID እና ሙሉ ስም ያስገቡ!");
                 return;
             }
 
-            const subjects = {
-                "Kafinono": parseFloat(document.getElementById('kafi').value) || 0,
-                "አማርኛ": parseFloat(document.getElementById('amh').value) || 0,
-                "English": parseFloat(document.getElementById('eng').value) || 0,
-                "Mathematics": parseFloat(document.getElementById('math').value) || 0,
-                "General Science/KMS": parseFloat(document.getElementById('sci').value) || 0,
-                "Social": parseFloat(document.getElementById('soc').value) || 0,
-                "Citizenship": parseFloat(document.getElementById('cit').value) || 0,
-                "CTE": parseFloat(document.getElementById('cte').value) || 0,
-                "ICT": parseFloat(document.getElementById('ict').value) || 0,
-                "Sport": parseFloat(document.getElementById('sport').value) || 0,
-                "V.Art": parseFloat(document.getElementById('v_art').value) || 0,
-                "ግብረገብ/ሽውሪይ": parseFloat(document.getElementById('civics').value) || 0
-            };
+            const scores = {};
+            let total = 0;
+            SUBJECTS.forEach(s => {
+                const val = parseFloat(document.getElementById(s).value) || 0;
+                scores[s] = val;
+                total += val;
+            });
 
-            for (const [subjectName, score] of Object.entries(subjects)) {
-                if (isNaN(score) || score < 0 || score > 100) {
-                    alert(`❌ በ "${subjectName}" ውጤት ላይ ስህተት አለ (${score})! ውጤቱ ከ 0 እስከ 100 መሆን አለበት።`);
-                    return;
-                }
-            }
+            const avg = parseFloat((total / SUBJECTS.length).toFixed(2));
 
-            const total = Object.values(subjects).reduce((sum, val) => sum + val, 0);
-            const average = (total / 12).toFixed(2);
-
-            set(ref(db, 'students/' + id), {
-                id,
+            const record = {
+                id: rawId,
                 name,
                 sex,
                 class: cls,
                 year,
-                kafi: subjects["Kafinono"],
-                amh: subjects["አማርኛ"],
-                eng: subjects["English"],
-                math: subjects["Mathematics"],
-                sci: subjects["General Science/KMS"],
-                soc: subjects["Social"],
-                cit: subjects["Citizenship"],
-                cte: subjects["CTE"],
-                ict: subjects["ICT"],
-                sport: subjects["Sport"],
-                v_art: subjects["V.Art"],
-                civics: subjects["ግብረገብ/ሽውሪይ"],
+                semester,
+                ...scores,
                 total,
-                average
-            }).then(() => {
-                alert("ውጤቱ በተሳካ ሁኔታ ተመዝግቧል!");
-                loadAllStudents();
-                clearInputs();
-            }).catch((error) => {
-                alert("ስህተት ተፈጥሯል: " + error.message);
-            });
-        }
+                avg
+            };
 
-        function clearInputs() {
-            ['studentId', 'studentName', 'kafi', 'amh', 'eng', 'math', 'sci', 'soc', 'cit', 'cte', 'ict', 'sport', 'v_art', 'civics'].forEach(id => {
-                document.getElementById(id).value = '';
-            });
-            document.getElementById('studentId').removeAttribute('readonly');
-        }
-
-        function loadAllStudents() {
-            const dbRef = ref(db);
-            const selectedClass = document.getElementById('filterClass').value;
-            const selectedYear = document.getElementById('filterYear').value;
-
-            get(child(dbRef, 'students')).then((snapshot) => {
-                const tbody = document.getElementById('studentTableBody');
-                tbody.innerHTML = '';
-                let totalStudents = 0;
-                let grandTotalAvg = 0;
-                let classCounts = {1:0, 2:0, 3:0, 4:0, 5:0, 6:0, 7:0, 8:0};
-
-                if (snapshot.exists()) {
-                    let studentsArray = [];
-                    snapshot.forEach((childSnapshot) => {
-                        studentsArray.push(childSnapshot.val());
-                    });
-
-                    studentsArray.sort((a, b) => {
-                        if (parseInt(a.class) !== parseInt(b.class)) {
-                            return parseInt(a.class) - parseInt(b.class);
-                        }
-                        return parseFloat(b.average) - parseFloat(a.average);
-                    });
-
-                    let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
-
-                    let processedStudents = studentsArray.map(s => {
-                        let clsKey = parseInt(s.class);
-                        let rank = classRanks[clsKey] || 1;
-                        if(classRanks[clsKey] !== undefined) {
-                            classRanks[clsKey]++;
-                        }
-                        return { ...s, calculatedRank: rank };
-                    });
-
-                    processedStudents.forEach((s) => {
-                        const studentYear = s.year || "2019";
-
-                        if (selectedYear !== "ALL" && studentYear !== selectedYear) {
-                            return;
-                        }
-
-                        if(classCounts[s.class] !== undefined) classCounts[s.class]++;
-
-                        if (selectedClass !== "ALL" && parseInt(s.class) !== parseInt(selectedClass)) {
-                            return;
-                        }
-
-                        totalStudents++;
-                        grandTotalAvg += parseFloat(s.average || 0);
-
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td><strong style="color:var(--primary);">#${s.calculatedRank}</strong></td>
-                            <td><b>${s.id}</b></td>
-                            <td>${s.name}</td>
-                            <td>${s.sex}</td>
-                            <td>${s.class}ኛ</td>
-                            <td>${studentYear}</td>
-                            <td>${s.kafi}</td>
-                            <td>${s.amh}</td>
-                            <td>${s.eng}</td>
-                            <td>${s.math}</td>
-                            <td>${s.sci}</td>
-                            <td>${s.soc}</td>
-                            <td>${s.cit}</td>
-                            <td>${s.cte}</td>
-                            <td>${s.ict}</td>
-                            <td>${s.sport}</td>
-                            <td>${s.v_art}</td>
-                            <td>${s.civics}</td>
-                            <td><strong>${s.total}</strong></td>
-                            <td><strong>${s.average}</strong></td>
-                            <td class="no-print">
-                                <button type="button" class="btn-edit" data-id="${s.id}">አስተካክል</button>
-                                <button type="button" class="btn-delete" data-id="${s.id}">ሰርዝ</button>
-                            </td>
-                        `;
-                        tbody.appendChild(tr);
-                    });
-
-                    document.querySelectorAll('.btn-edit').forEach(button => {
-                        button.addEventListener('click', function() {
-                            editStudent(this.getAttribute('data-id'));
-                        });
-                    });
-
-                    document.querySelectorAll('.btn-delete').forEach(button => {
-                        button.addEventListener('click', function() {
-                            deleteStudent(this.getAttribute('data-id'));
-                        });
+            try {
+                // If editing and ID changed, remove old ID node first
+                if (editingOriginalId && editingOriginalId !== rawId) {
+                    await fetch(`${FIREBASE_URL}/students/${encodeURIComponent(editingOriginalId)}.json`, {
+                        method: "DELETE"
                     });
                 }
 
-                document.getElementById('totalStudents').innerText = totalStudents;
-                document.getElementById('classAvg').innerText = totalStudents > 0 ? (grandTotalAvg / totalStudents).toFixed(2) : 0;
-                for(let i=1; i<=8; i++) {
-                    document.getElementById('count' + i).innerText = classCounts[i];
-                }
-            });
-        }
-
-        function editStudent(id) {
-            get(child(ref(db), 'students/' + id)).then((snapshot) => {
-                if(snapshot.exists()) {
-                    const s = snapshot.val();
-                    document.getElementById('studentId').value = s.id;
-                    document.getElementById('studentId').setAttribute('readonly', true);
-                    document.getElementById('studentName').value = s.name;
-                    document.getElementById('studentSex').value = s.sex;
-                    document.getElementById('studentClass').value = s.class;
-                    document.getElementById('studentYear').value = s.year || "2019";
-                    document.getElementById('kafi').value = s.kafi;
-                    document.getElementById('amh').value = s.amh;
-                    document.getElementById('eng').value = s.eng;
-                    document.getElementById('math').value = s.math;
-                    document.getElementById('sci').value = s.sci;
-                    document.getElementById('soc').value = s.soc;
-                    document.getElementById('cit').value = s.cit;
-                    document.getElementById('cte').value = s.cte;
-                    document.getElementById('ict').value = s.ict;
-                    document.getElementById('sport').value = s.sport;
-                    document.getElementById('v_art').value = s.v_art;
-                    document.getElementById('civics').value = s.civics;
-                    
-                    window.scrollTo({top: 0, behavior: 'smooth'});
-                    alert("የተማሪው መረጃ ወደ መሙያ ፎርሙ ገብቷል። አስተካክለው 'መረጃውን መዝግብ / አሻሽል' የሚለውን ይጫኑ!");
-                }
-            });
-        }
-
-        function deleteStudent(id) {
-            if(confirm("ይህንን ተማሪ ማጥፋት ይፈልጋሉ?")) {
-                remove(ref(db, 'students/' + id)).then(() => {
-                    loadAllStudents();
-                    alert("ተማሪው በተሳካ ሁኔታ ተሰርዟል!");
-                }).catch((error) => {
-                    alert("ማጥፋት አልተቻለም: " + error.message);
+                await fetch(`${FIREBASE_URL}/students/${encodeURIComponent(rawId)}.json`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(record)
                 });
+
+                alert("✅ መረጃው በተሳካ ሁኔታ ተቀምጧል!");
+                resetFormDefaults();
+                await fetchStudents();
+            } catch (err) {
+                alert("❌ መረጃውን ማስቀመጥ አልተቻለም!");
+                console.error(err);
             }
+        });
+
+        // Edit Student - keeps studentId unlocked and focuses it so mobile keyboard opens easily
+        window.editStudent = function(id) {
+            const st = studentsData[id];
+            if (!st) return;
+
+            editingOriginalId = id;
+            document.getElementById("editNotice").style.display = "block";
+
+            const idInput = document.getElementById("studentId");
+            unlockIdField();
+            idInput.value = st.id || id;
+
+            document.getElementById("studentName").value = st.name || "";
+            document.getElementById("studentSex").value = st.sex || "M";
+            document.getElementById("studentClass").value = st.class || "1";
+            document.getElementById("studentYear").value = st.year || DEFAULT_YEAR;
+            document.getElementById("studentSemester").value = st.semester || DEFAULT_SEMESTER;
+
+            SUBJECTS.forEach(s => {
+                document.getElementById(s).value = st[s] !== undefined ? st[s] : "";
+            });
+
+            idInput.scrollIntoView({ behavior: "smooth", block: "center" });
+            setTimeout(() => {
+                unlockIdField();
+                idInput.focus();
+            }, 150);
+        };
+
+        window.deleteStudent = async function(id) {
+            if (!confirm(`የተማሪ ID "${id}" መረጃ በእርግጥ ይጥፋ?`)) return;
+            try {
+                await fetch(`${FIREBASE_URL}/students/${encodeURIComponent(id)}.json`, {
+                    method: "DELETE"
+                });
+                if (editingOriginalId === id) {
+                    resetFormDefaults();
+                }
+                await fetchStudents();
+            } catch (err) {
+                alert("❌ ማጥፋት አልተቻለም!");
+            }
+        };
+
+        document.getElementById("clearAllBtn").addEventListener("click", async () => {
+            if (!confirm("ሁሉንም የተማሪ መረጃዎች በእርግጥ ማጥፋት ይፈልጋሉ?")) return;
+            try {
+                await fetch(`${FIREBASE_URL}/students.json`, { method: "DELETE" });
+                resetFormDefaults();
+                await fetchStudents();
+            } catch (err) {
+                alert("❌ ሁሉንም ማጥፋት አልተቻለም!");
+            }
+        });
+
+        function computeRanks(list) {
+            const sorted = [...list].sort((a, b) => (b.total || 0) - (a.total || 0));
+            const rankMap = {};
+            sorted.forEach((item, idx) => {
+                rankMap[item.id] = idx + 1;
+            });
+            return rankMap;
         }
 
-        function clearAllData() {
-            const confirmWord = prompt("⚠️ ማስጠንቀቂያ! ሁሉንም የተማሪዎች መረጃ ለማጥፋት 'DELETE' ብለው ይጻፉ:");
-            if (confirmWord === "DELETE") {
-                set(ref(db, 'students'), null)
-                    .then(() => {
-                        loadAllStudents();
-                        alert("ሁሉም የተማሪዎች መረጃ ተሰርዟል።");
-                    })
-                    .catch((error) => {
-                        alert("ማጥፋት አልተቻለም: " + error.message);
-                    });
-            } else {
-                alert("ማጥፋት ተሰርዟል። መረጃው ተጠብቋል።");
+        function renderAll() {
+            const allList = Object.values(studentsData || {});
+            const yearFilter = document.getElementById("filterYear").value;
+            const semFilter = document.getElementById("filterSemester").value;
+            const classFilter = document.getElementById("filterClass").value;
+
+            const filtered = allList.filter(st => {
+                const matchYear = yearFilter === "ALL" || String(st.year || DEFAULT_YEAR) === yearFilter;
+                const matchSem = semFilter === "ALL" || String(st.semester || DEFAULT_SEMESTER) === semFilter;
+                const matchClass = classFilter === "ALL" || String(st.class) === classFilter;
+                return matchYear && matchSem && matchClass;
+            });
+
+            document.getElementById("totalStudents").textContent = filtered.length;
+            const avgSum = filtered.reduce((acc, s) => acc + (parseFloat(s.avg) || 0), 0);
+            document.getElementById("classAvg").textContent = filtered.length
+                ? (avgSum / filtered.length).toFixed(2)
+                : "0";
+
+            for (let c = 1; c <= 8; c++) {
+                const countC = filtered.filter(s => String(s.class) === String(c)).length;
+                document.getElementById(`count${c}`).textContent = countC;
             }
+
+            const ranks = computeRanks(filtered);
+            const tbody = document.getElementById("studentsTableBody");
+            tbody.innerHTML = "";
+
+            filtered.forEach(st => {
+                const tr = document.createElement("tr");
+                const semLabel = st.semester === "2nd" ? "2ኛ" : "1ኛ";
+                tr.innerHTML = `
+                    <td><strong>${st.id}</strong></td>
+                    <td>${st.name || ""}</td>
+                    <td>${st.sex || ""}</td>
+                    <td>${st.class || ""}</td>
+                    <td>${st.year || DEFAULT_YEAR}</td>
+                    <td>${semLabel}</td>
+                    ${SUBJECTS.map(s => `<td>${st[s] ?? 0}</td>`).join("")}
+                    <td><strong>${st.total ?? 0}</strong></td>
+                    <td><strong>${st.avg ?? 0}</strong></td>
+                    <td><strong>#${ranks[st.id] || "-"}</strong></td>
+                    <td class="no-print">
+                        <button type="button" class="btn-edit" onclick="editStudent('${st.id}')">✏️ አስተካክል</button>
+                        <button type="button" class="btn-delete" onclick="deleteStudent('${st.id}')">🗑️ አጥፋ</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
         }
 
-        function searchStudentResult() {
-            const searchId = document.getElementById('searchId').value.trim().toUpperCase();
-            const card = document.getElementById('studentResultCard');
+        document.getElementById("filterYear").addEventListener("change", renderAll);
+        document.getElementById("filterSemester").addEventListener("change", renderAll);
+        document.getElementById("filterClass").addEventListener("change", renderAll);
+        document.getElementById("printBtn").addEventListener("click", () => window.print());
 
-            if(!searchId) {
-                alert("እባክዎ መለያ ቁጥር ያስገቡ!");
+        // Student Portal Search
+        document.getElementById("searchBtn").addEventListener("click", async () => {
+            const queryId = document.getElementById("searchId").value.trim().toUpperCase();
+            const card = document.getElementById("studentResultCard");
+
+            if (!queryId) {
+                card.style.display = "block";
+                card.innerHTML = `<p style="color:red; text-align:center;">❌ እባክዎ የተማሪ መለያ ቁጥር (ID) ያስገቡ!</p>`;
                 return;
             }
 
-            get(child(ref(db), 'students')).then((snapshot) => {
-                if (snapshot.exists()) {
-                    let studentsArray = [];
-                    snapshot.forEach((childSnapshot) => {
-                        studentsArray.push(childSnapshot.val());
-                    });
-
-                    studentsArray.sort((a, b) => {
-                        if (parseInt(a.class) !== parseInt(b.class)) {
-                            return parseInt(a.class) - parseInt(b.class);
-                        }
-                        return parseFloat(b.average) - parseFloat(a.average);
-                    });
-
-                    let classRanks = {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:1, 8:1};
-                    let studentRank = "-";
-                    let foundStudent = null;
-
-                    studentsArray.forEach((s) => {
-                        let clsKey = parseInt(s.class);
-                        let rank = classRanks[clsKey] || 1;
-                        if(classRanks[clsKey] !== undefined) {
-                            classRanks[clsKey]++;
-                        }
-                        if(s.id === searchId) {
-                            foundStudent = s;
-                            studentRank = rank;
-                        }
-                    });
-
-                    if (foundStudent) {
-                        const studentYear = foundStudent.year || "2019";
-                        card.style.display = 'block';
-                        card.innerHTML = `
-                            <h3 style="color:var(--primary); text-align:center; margin-top:0;">🏫 ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት</h3>
-                            <hr style="border:0; border-top:1px solid #e2e8f0; margin-bottom:15px;">
-                            <p><b>የተማሪ ስም:</b> ${foundStudent.name}</p>
-                            <p><b>መለያ ቁጥር (ID):</b> ${foundStudent.id} | <b>ክፍል:</b> ${foundStudent.class}ኛ | <b>ዓ.ም:</b> ${studentYear} | <b>ጾታ:</b> ${foundStudent.sex}</p>
-                            
-                            <div class="result-grid">
-                                <div class="result-item"><span>Kafinono</span><strong>${foundStudent.kafi}</strong></div>
-                                <div class="result-item"><span>አማርኛ</span><strong>${foundStudent.amh}</strong></div>
-                                <div class="result-item"><span>English</span><strong>${foundStudent.eng}</strong></div>
-                                <div class="result-item"><span>Mathematics</span><strong>${foundStudent.math}</strong></div>
-                                <div class="result-item"><span>Gen.Science</span><strong>${foundStudent.sci}</strong></div>
-                                <div class="result-item"><span>Social</span><strong>${foundStudent.soc}</strong></div>
-                                <div class="result-item"><span>Citizenship</span><strong>${foundStudent.cit}</strong></div>
-                                <div class="result-item"><span>CTE</span><strong>${foundStudent.cte}</strong></div>
-                                <div class="result-item"><span>ICT</span><strong>${foundStudent.ict}</strong></div>
-                                <div class="result-item"><span>Sport</span><strong>${foundStudent.sport}</strong></div>
-                                <div class="result-item"><span>V.Art</span><strong>${foundStudent.v_art}</strong></div>
-                                <div class="result-item"><span>ግብረገብ</span><strong>${foundStudent.civics}</strong></div>
-                            </div>
-
-                            <div class="result-grid" style="margin-top:10px;">
-                                <div class="result-item highlight-box"><span>ጠቅላላ ውጤት</span><strong>${foundStudent.total}</strong></div>
-                                <div class="result-item highlight-box"><span>አማካይ (Average)</span><strong>${foundStudent.average}</strong></div>
-                                <div class="result-item highlight-box" style="background:#d1fae5; border-color:#a7f3d0;"><span>ክፍል ደረጃ (Rank)</span><strong style="color:#047857;">#${studentRank}</strong></div>
-                            </div>
-                        `;
-                    } else {
-                        card.style.display = 'block';
-                        card.innerHTML = `<p style="color:red; text-align:center;">❌ የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
-                    }
-                } else {
-                    card.style.display = 'block';
+            try {
+                const res = await fetch(`${FIREBASE_URL}/students.json`);
+                const data = await res.json();
+                if (!data) {
+                    card.style.display = "block";
                     card.innerHTML = `<p style="color:red; text-align:center;">❌ ምንም የተማሪ መረጃ የለም!</p>`;
+                    return;
                 }
-            });
-        }
+
+                const list = Object.values(data);
+                const found = list.find(s => String(s.id).toUpperCase() === queryId);
+
+                if (!found) {
+                    card.style.display = "block";
+                    card.innerHTML = `<p style="color:red; text-align:center;">❌ የተማሪ መለያ ቁጥር አልተገኘም ወይም ውጤቱ አልወጣም!</p>`;
+                    return;
+                }
+
+                const sameClass = list.filter(s => String(s.class) === String(found.class) && String(s.year || DEFAULT_YEAR) === String(found.year || DEFAULT_YEAR));
+                const ranks = computeRanks(sameClass);
+                const studentRank = ranks[found.id] || "-";
+
+                card.style.display = "block";
+                card.innerHTML = `
+                    <h3 style="color:var(--primary); margin-top:0; text-align:center;">${found.name} (${found.id})</h3>
+                    <p style="text-align:center; color:#64748b; margin-top:-8px;">
+                        ክፍል፡ <strong>${found.class}ኛ</strong> | ጾታ፡ <strong>${found.sex}</strong> | ዓ.ም፡ <strong>${found.year || DEFAULT_YEAR}</strong> | ሴሚስተር፡ <strong>${found.semester === "2nd" ? "2ኛ" : "1ኛ"}</strong>
+                    </p>
+                    <div class="result-grid">
+                        <div class="result-item"><span>Kafinono</span><strong>${found.kafi ?? 0}</strong></div>
+                        <div class="result-item"><span>አማርኛ</span><strong>${found.amh ?? 0}</strong></div>
+                        <div class="result-item"><span>English</span><strong>${found.eng ?? 0}</strong></div>
+                        <div class="result-item"><span>Mathematics</span><strong>${found.math ?? 0}</strong></div>
+                        <div class="result-item"><span>Sci/KMS</span><strong>${found.sci ?? 0}</strong></div>
+                        <div class="result-item"><span>Social</span><strong>${found.soc ?? 0}</strong></div>
+                        <div class="result-item"><span>Citizenship</span><strong>${found.cit ?? 0}</strong></div>
+                        <div class="result-item"><span>CTE</span><strong>${found.cte ?? 0}</strong></div>
+                        <div class="result-item"><span>ICT</span><strong>${found.ict ?? 0}</strong></div>
+                        <div class="result-item"><span>Sport</span><strong>${found.sport ?? 0}</strong></div>
+                        <div class="result-item"><span>V.Art</span><strong>${found.v_art ?? 0}</strong></div>
+                        <div class="result-item"><span>Civics</span><strong>${found.civics ?? 0}</strong></div>
+                        <div class="result-item highlight-box"><span>ድምር</span><strong>${found.total ?? 0}</strong></div>
+                        <div class="result-item highlight-box"><span>አማካይ</span><strong>${found.avg ?? 0}</strong></div>
+                        <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong style="color:#047857;">#${studentRank}</strong></div>
+                    </div>
+                `;
+            } catch (err) {
+                card.style.display = "block";
+                card.innerHTML = `<p style="color:red; text-align:center;">❌ ውጤት ማምጣት አልተቻለም!</p>`;
+            }
+        });
     </script>
 </body>
 </html>
