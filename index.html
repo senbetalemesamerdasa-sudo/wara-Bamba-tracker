@@ -256,6 +256,21 @@
         let studentsData = {};
         let editingOriginalId = null;
 
+        // ሁልጊዜ ከ12ቱ የትምህርት ዓይነቶች በራሱ የሚያሰላ function
+        function getStudentStats(st) {
+            let calcTotal = 0;
+            SUBJECTS.forEach(s => {
+                const n = Number(st[s]);
+                calcTotal += Number.isFinite(n) ? n : 0;
+            });
+            const avgNum = SUBJECTS.length > 0 ? calcTotal / SUBJECTS.length : 0;
+            return {
+                calcTotal,
+                calcAvg: avgNum.toFixed(2),
+                avgNum
+            };
+        }
+
         // Tab Switching
         const btnStudentTab = document.getElementById("btnStudentTab");
         const btnAdminTab = document.getElementById("btnAdminTab");
@@ -311,7 +326,6 @@
             alert("✅ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!");
         });
 
-        // Ensure ID field is always editable when needed
         function unlockIdField() {
             const idInput = document.getElementById("studentId");
             idInput.readOnly = false;
@@ -336,7 +350,6 @@
 
         document.getElementById("cancelEditBtn").addEventListener("click", resetFormDefaults);
 
-        // Firebase CRUD
         async function fetchStudents() {
             try {
                 const res = await fetch(`${FIREBASE_URL}/students.json`);
@@ -365,7 +378,8 @@
             const scores = {};
             let total = 0;
             SUBJECTS.forEach(s => {
-                const val = parseFloat(document.getElementById(s).value) || 0;
+                const n = Number(document.getElementById(s).value);
+                const val = Number.isFinite(n) ? n : 0;
                 scores[s] = val;
                 total += val;
             });
@@ -406,7 +420,6 @@
             }
         });
 
-        // Edit Student - keeps studentId unlocked and focuses it so mobile keyboard opens easily
         window.editStudent = function(id) {
             const st = studentsData[id];
             if (!st) return;
@@ -451,7 +464,7 @@
         };
 
         function computeRanks(list) {
-            const sorted = [...list].sort((a, b) => (b.total || 0) - (a.total || 0));
+            const sorted = [...list].sort((a, b) => getStudentStats(b).calcTotal - getStudentStats(a).calcTotal);
             const rankMap = {};
             sorted.forEach((item, idx) => {
                 rankMap[item.id] = idx + 1;
@@ -473,7 +486,7 @@
             });
 
             document.getElementById("totalStudents").textContent = filtered.length;
-            const avgSum = filtered.reduce((acc, s) => acc + (parseFloat(s.avg) || 0), 0);
+            const avgSum = filtered.reduce((acc, s) => acc + getStudentStats(s).avgNum, 0);
             document.getElementById("classAvg").textContent = filtered.length
                 ? (avgSum / filtered.length).toFixed(2)
                 : "0";
@@ -488,6 +501,7 @@
             tbody.innerHTML = "";
 
             filtered.forEach(st => {
+                const { calcTotal, calcAvg } = getStudentStats(st);
                 const tr = document.createElement("tr");
                 const semLabel = st.semester === "2nd" ? "2ኛ" : "1ኛ";
                 tr.innerHTML = `
@@ -498,8 +512,8 @@
                     <td>${st.year || DEFAULT_YEAR}</td>
                     <td>${semLabel}</td>
                     ${SUBJECTS.map(s => `<td>${st[s] ?? 0}</td>`).join("")}
-                    <td><strong>${st.total ?? 0}</strong></td>
-                    <td><strong>${st.avg ?? 0}</strong></td>
+                    <td><strong>${calcTotal}</strong></td>
+                    <td><strong>${calcAvg}</strong></td>
                     <td><strong>#${ranks[st.id] || "-"}</strong></td>
                     <td class="no-print">
                         <button type="button" class="btn-edit" onclick="editStudent('${st.id}')">✏️ አስተካክል</button>
@@ -547,6 +561,7 @@
                 const sameClass = list.filter(s => String(s.class) === String(found.class) && String(s.year || DEFAULT_YEAR) === String(found.year || DEFAULT_YEAR));
                 const ranks = computeRanks(sameClass);
                 const studentRank = ranks[found.id] || "-";
+                const { calcTotal, calcAvg } = getStudentStats(found);
 
                 card.style.display = "block";
                 card.innerHTML = `
@@ -567,8 +582,8 @@
                         <div class="result-item"><span>Sport</span><strong>${found.sport ?? 0}</strong></div>
                         <div class="result-item"><span>V.Art</span><strong>${found.v_art ?? 0}</strong></div>
                         <div class="result-item"><span>Civics</span><strong>${found.civics ?? 0}</strong></div>
-                        <div class="result-item highlight-box"><span>ድምር</span><strong>${found.total ?? 0}</strong></div>
-                        <div class="result-item highlight-box"><span>አማካይ</span><strong>${found.avg ?? 0}</strong></div>
+                        <div class="result-item highlight-box"><span>ድምር</span><strong>${calcTotal}</strong></div>
+                        <div class="result-item highlight-box"><span>አማካይ</span><strong>${calcAvg}</strong></div>
                         <div class="result-item highlight-box"><span>ደረጃ (Rank)</span><strong style="color:#047857;">#${studentRank}</strong></div>
                     </div>
                 `;
