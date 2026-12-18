@@ -1,12 +1,4 @@
-እሺ — በቀደመው ፋይል ላይ ያለውን የ **Login** ችግር (የይለፍ ቃል ስታስገቡ ምንም የማይልበትን) እና ከ **Firebase Realtime Database** (`wara_bamba`, `students`, `settings`) ጋር ያለውን መጣጣም አስተካክዬ[cite: 1] **ሙሉ አዲስ `index.html`** ከዚህ በታች ሰጥቻለሁ።
 
-### በዚህ አዲስ ኮድ ላይ ምን ተስተካክሏል?
-* **Firebase SDK import** በትክክለኛው `10.12.2` CDN ተስተካክሏል (ቀደም ባለው ስህተት ምክንያት `loginBtn` ምላሽ የማይሰጥበትን ችግር ለመፍታት)።
-* **የይለፍ ቃል መንገድ** ከ Rules ጋር እንዲጣጣም ተደርጓል (`settings/adminPassword` ላይ ይፈትሻል፤ ካልተገኘ `1234` ይጠቀማል)[cite: 1]።
-* **Backup (Export / Import JSON)** በ Admin Dashboard ላይ ተጨምሯል (ከ Firebase በተጨማሪ ቅጂ ለመያዝ)።
-* **የግዴታ ማስታወሻ፡** በ `<script type="module">` ውስጥ ያለውን `databaseURL` ወደ **Wara-Bamba-school** ትክክለኛ URL መቀየርዎን ያረጋግጡ[cite: 1]።
-
-```html
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -503,4 +495,3 @@
     </script>
 </body>
 </html>
-```
