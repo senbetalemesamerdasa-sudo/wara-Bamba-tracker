@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት - የውጤት ማያ</title>
     <style>
-        :root { --primary: #1e3a8a; --secondary: #10b981; --bg: #f8fafc; --danger: #ef4444; --warning: #f59e0b; }
+        :root { --primary: #1e3a8a; --secondary: #10b981; --bg: #f8fafc; --warning: #f59e0b; }
         body { font-family: "Noto Sans Ethiopic", sans-serif; padding: 15px; background: var(--bg); color: #333; margin: 0; }
         .tabs { display: flex; margin-bottom: 15px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .tab-btn { flex: 1; padding: 14px; border: none; background: #e2e8f0; color: #475569; font-size: 15px; font-weight: bold; cursor: pointer; }
@@ -21,8 +21,14 @@
         .class-badge strong { font-size: 16px; color: var(--primary); }
         .input-row, .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .input-row > *, .action-buttons > * { flex: 1; min-width: 120px; }
-        .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 15px; }
-        input, select, button { padding: 12px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
+        .section-title { font-size: 14px; font-weight: bold; color: var(--primary); margin: 12px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
+        .subject-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 15px; }
+        .subj-card { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px; background: #f8fafc; }
+        .subj-card label { display: block; font-size: 12px; font-weight: bold; color: var(--primary); margin-bottom: 4px; }
+        .subj-card .mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+        .subj-card input { padding: 7px; font-size: 12px; }
+        .subj-card .total-100 { margin-top: 4px; font-size: 11px; color: #0f766e; font-weight: bold; text-align: right; }
+        input, select, button { padding: 11px; border: 1px solid #cbd5e1; border-radius: 4px; box-sizing: border-box; font-size: 14px; width: 100%; }
         button { background: var(--secondary); color: white; font-weight: bold; border: none; cursor: pointer; }
         button:disabled { opacity: 0.65; cursor: not-allowed; }
         .btn-delete { background: #ef4444; width: auto; padding: 6px 10px; font-size: 12px; margin-right: 4px; cursor: pointer; }
@@ -30,16 +36,16 @@
         .btn-print { background: #0d9488; }
         .btn-backup { background: #334155; width: auto; padding: 8px 12px; font-size: 12px; }
         .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1200px; }
-        th, td { border: 1px solid #e2e8f0; padding: 6px; text-align: center; font-size: 13px; }
+        table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1750px; }
+        th, td { border: 1px solid #e2e8f0; padding: 5px; text-align: center; font-size: 12px; }
         th { background: var(--primary); color: white; }
-        .center-box { text-align: center; max-width: 400px; margin: 20px auto; }
+        .center-box { text-align: center; max-width: 420px; margin: 20px auto; }
         .center-box input, .center-box select { text-align: center; margin-bottom: 10px; border: 2px solid #cbd5e1; font-size: 15px; }
-        .result-card { background: #fff; border-radius: 8px; padding: 20px; max-width: 700px; margin: 0 auto; display: none; border-top: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
+        .result-card { background: #fff; border-radius: 8px; padding: 20px; max-width: 850px; margin: 0 auto; display: none; border-top: 5px solid var(--primary); box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 15px; }
         .result-item { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center; }
         .result-item span { display: block; font-size: 12px; color: #64748b; }
-        .result-item strong { font-size: 18px; color: var(--primary); }
+        .result-item strong { font-size: 16px; color: var(--primary); }
         .print-header { display: none; text-align: center; margin-bottom: 15px; }
 
         @media print {
@@ -49,9 +55,9 @@
             .box-card { box-shadow: none; border: none; padding: 0; }
             .table-container { overflow: visible; }
             table { min-width: 100%; width: 100%; border: 1px solid #333; }
-            th, td { border: 1px solid #333; color: black; font-size: 10px; padding: 3px; }
+            th, td { border: 1px solid #333; color: black; font-size: 9px; padding: 2px; }
             th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            @page { size: landscape; margin: 10mm; }
+            @page { size: landscape; margin: 8mm; }
         }
     </style>
 </head>
@@ -71,8 +77,6 @@
             <p>ውጤትዎን ለማየት መረጃዎችን ይምረጡ</p>
             <input type="text" id="searchId" placeholder="የተማሪ መለያ ቁጥር (ለምሳሌ፡ WB-01)" style="text-transform: uppercase;">
             <select id="searchYear">
-                <option value="2017">2017 ዓ.ም</option>
-                <option value="2018">2018 ዓ.ም</option>
                 <option value="2019">2019 ዓ.ም</option>
                 <option value="2020">2020 ዓ.ም</option>
                 <option value="2021">2021 ዓ.ም</option>
@@ -104,7 +108,7 @@
 
         <div id="adminDashboard" style="display:none;">
             <div class="print-header">
-                <h2>ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት - የተማሪዎች ውጤትና ክትትል ሪፖርት</h2>
+                <h2>ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት - የተማሪዎች ውጤት ሪፖርት</h2>
             </div>
 
             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -128,7 +132,6 @@
                 <div class="stats" style="margin-bottom: 10px;">
                     <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
                     <span><strong>አጠቃላይ አማካይ:</strong> <span id="classAvg">0</span></span>
-                    <button type="button" id="clearAllBtn" style="background:var(--danger); width:auto; padding:8px 12px; font-size:12px;">🗑️ ሁሉንም አጥፋ</button>
                 </div>
                 <div id="classCounts" class="class-count-box"></div>
             </div>
@@ -145,6 +148,8 @@
                             <option value="4ኛ ክፍል">4ኛ ክፍል</option>
                             <option value="5ኛ ክፍል">5ኛ ክፍል</option>
                             <option value="6ኛ ክፍል">6ኛ ክፍል</option>
+                            <option value="7ኛ ክፍል">7ኛ ክፍል</option>
+                            <option value="8ኛ ክፍል">8ኛ ክፍል</option>
                         </select>
                         <select id="studentYear">
                             <option value="2019">2019 ዓ.ም</option>
@@ -162,13 +167,8 @@
                         </select>
                     </div>
 
-                    <div class="subject-grid">
-                        <input type="number" id="amharic" placeholder="አማርኛ" min="0" max="100" step="0.5" required>
-                        <input type="number" id="english" placeholder="እንግሊዝኛ" min="0" max="100" step="0.5" required>
-                        <input type="number" id="maths" placeholder="ሂሳብ" min="0" max="100" step="0.5" required>
-                        <input type="number" id="science" placeholder="ሳይንስ" min="0" max="100" step="0.5" required>
-                        <input type="text" id="supportNote" placeholder="የ CPD ድጋፍ ማስታወሻ (አማራጭ)">
-                    </div>
+                    <div class="section-title">📚 የትምህርት ዓይነቶች (50% + 50% = 100%)</div>
+                    <div id="subjectsFormGrid" class="subject-grid"></div>
 
                     <div class="action-buttons">
                         <button type="submit" id="saveStudentBtn">💾 መዝግብ / አዘምን</button>
@@ -187,14 +187,22 @@
                                 <th>ስም</th>
                                 <th>ክፍል</th>
                                 <th>ዓ.ም</th>
-                                <th>ሴሚስተር</th>
-                                <th>አማርኛ</th>
-                                <th>እንግሊዝኛ</th>
-                                <th>ሂሳብ</th>
-                                <th>ሳይንስ</th>
+                                <th>ሴሚ</th>
+                                <th>Kafinono</th>
+                                <th>Amharic</th>
+                                <th>English</th>
+                                <th>Math</th>
+                                <th>Gen.Sci/KAMS</th>
+                                <th>Social</th>
+                                <th>Citizenship</th>
+                                <th>CTE</th>
+                                <th>ICT</th>
+                                <th>Sport</th>
+                                <th>V.Art</th>
+                                <th>ግብረገብ/Sher</th>
                                 <th>ድምር</th>
                                 <th>አማካይ</th>
-                                <th>CPD ድጋፍ</th>
+                                <th>ደረጃ</th>
                                 <th class="no-print">ድርጊት</th>
                             </tr>
                         </thead>
@@ -209,7 +217,6 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getDatabase, ref, set, get, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-        // የ Wara-Bamba-school Realtime Database URL እዚህ ያስገቡ
         const firebaseConfig = {
             databaseURL: "https://wara-bamba-school-default-rtdb.firebaseio.com"
         };
@@ -220,6 +227,45 @@
         const PASS_PATH = "settings/adminPassword";
         const RECORDS_PATH = "wara_bamba/records";
         const DEFAULT_PASS = "1234";
+
+        const SUBJECTS = [
+            { key: "kafinono", label: "Kafinono" },
+            { key: "amharic", label: "Amharic" },
+            { key: "english", label: "English" },
+            { key: "math", label: "Mathematics" },
+            { key: "genScience", label: "Gen. Science / KAMS" },
+            { key: "social", label: "Social Studies" },
+            { key: "citizenship", label: "Citizenship" },
+            { key: "cte", label: "CTE" },
+            { key: "ict", label: "ICT" },
+            { key: "sport", label: "Sport" },
+            { key: "vArt", label: "V.Art" },
+            { key: "moral", label: "ግብረገብ / Sher" }
+        ];
+
+        const subjectsFormGrid = document.getElementById("subjectsFormGrid");
+        subjectsFormGrid.innerHTML = SUBJECTS.map(s => `
+            <div class="subj-card">
+                <label>${s.label}</label>
+                <div class="mini-row">
+                    <input type="number" id="${s.key}_50a" placeholder="50%" min="0" max="50" step="0.5" required>
+                    <input type="number" id="${s.key}_50b" placeholder="50%" min="0" max="50" step="0.5" required>
+                </div>
+                <div class="total-100" id="${s.key}_100">100%: 0</div>
+            </div>
+        `).join("");
+
+        SUBJECTS.forEach(s => {
+            const aEl = document.getElementById(`${s.key}_50a`);
+            const bEl = document.getElementById(`${s.key}_50b`);
+            const outEl = document.getElementById(`${s.key}_100`);
+            const update100 = () => {
+                const total100 = (Number(aEl.value) || 0) + (Number(bEl.value) || 0);
+                outEl.textContent = `100%: ${total100}`;
+            };
+            aEl.addEventListener("input", update100);
+            bEl.addEventListener("input", update100);
+        });
 
         let recordsCache = {};
         let editingKey = null;
@@ -265,15 +311,10 @@
         loginBtn.addEventListener("click", async () => {
             const entered = document.getElementById("adminPassInput").value.trim();
             document.getElementById("passError").style.display = "none";
-
-            if (!entered) {
-                showError("⚠️ እባክዎ የይለፍ ቃል ያስገቡ።");
-                return;
-            }
+            if (!entered) { showError("⚠️ እባክዎ የይለፍ ቃል ያስገቡ።"); return; }
 
             loginBtn.disabled = true;
             loginBtn.textContent = "በማረጋገጥ ላይ...";
-
             try {
                 const storedPass = await getStoredPassword();
                 if (entered === storedPass) {
@@ -282,21 +323,17 @@
                     showError("❌ የተሳሳተ የይለፍ ቃል!");
                 }
             } catch (err) {
-                console.error("Login error:", err);
+                console.error(err);
                 if (entered === DEFAULT_PASS) {
                     openDashboard();
-                    alert("⚠️ ከ Firebase ጋር ማረጋገጥ ስላልተቻለ በጊዜያዊ ሁኔታ ገብተዋል። እባክዎ databaseURL እና Rules ያረጋግጡ።");
+                    alert("⚠️ ከ Firebase ጋር ማረጋገጥ ስላልተቻለ በጊዜያዊ ሁኔታ ገብተዋል።");
                 } else {
-                    showError("⚠️ ከ Firebase ጋር መገናኘት አልተቻለም (" + (err.code || "network/rules") + ")።");
+                    showError("⚠️ ከ Firebase ጋር መገናኘት አልተቻለም።");
                 }
             } finally {
                 loginBtn.disabled = false;
                 loginBtn.textContent = "ግባ (Login)";
             }
-        });
-
-        document.getElementById("adminPassInput").addEventListener("keydown", (e) => {
-            if (e.key === "Enter") loginBtn.click();
         });
 
         document.getElementById("logoutBtn").addEventListener("click", () => {
@@ -322,28 +359,49 @@
             onValue(ref(db, RECORDS_PATH), (snap) => {
                 recordsCache = snap.exists() ? snap.val() : {};
                 renderTable();
-            }, (err) => {
-                console.error("Records listener error:", err);
             });
         }
 
-        function calcStats(r) {
-            const scores = [Number(r.amharic), Number(r.english), Number(r.maths), Number(r.science)];
-            const total = scores.reduce((a, b) => a + b, 0);
-            const avg = (total / scores.length).toFixed(1);
-            return { total, avg };
+        function calcSubject100(r, key) {
+            const subj = r.subjects?.[key] || {};
+            return (Number(subj.p50a) || 0) + (Number(subj.p50b) || 0);
+        }
+
+        function calcStudentStats(r) {
+            const totals = SUBJECTS.map(s => calcSubject100(r, s.key));
+            const total = totals.reduce((a, b) => a + b, 0);
+            const avg = (total / SUBJECTS.length).toFixed(1);
+            return { total, avg, totals };
+        }
+
+        function computeRanks(entries) {
+            const sorted = [...entries]
+                .map(([key, r]) => ({ key, total: calcStudentStats(r).total }))
+                .sort((a, b) => b.total - a.total);
+            const ranks = {};
+            let currentRank = 0;
+            let prevTotal = null;
+            sorted.forEach((item, i) => {
+                if (item.total !== prevTotal) {
+                    currentRank = i + 1;
+                    prevTotal = item.total;
+                }
+                ranks[item.key] = currentRank;
+            });
+            return ranks;
         }
 
         function renderTable() {
             const tbody = document.getElementById("recordsBody");
             const entries = Object.entries(recordsCache || {});
+            const ranks = computeRanks(entries);
             tbody.innerHTML = "";
 
             let sumAvg = 0;
             const gradeCounts = {};
 
             entries.forEach(([key, r], idx) => {
-                const { total, avg } = calcStats(r);
+                const { total, avg, totals } = calcStudentStats(r);
                 sumAvg += Number(avg);
                 gradeCounts[r.grade] = (gradeCounts[r.grade] || 0) + 1;
 
@@ -355,13 +413,10 @@
                     <td>${r.grade}</td>
                     <td>${r.year}</td>
                     <td>${r.semester}</td>
-                    <td>${r.amharic}</td>
-                    <td>${r.english}</td>
-                    <td>${r.maths}</td>
-                    <td>${r.science}</td>
+                    ${totals.map(v => `<td>${v}</td>`).join("")}
                     <td><strong>${total}</strong></td>
                     <td><strong>${avg}</strong></td>
-                    <td>${r.supportNote || "-"}</td>
+                    <td><strong>${ranks[key]}</strong></td>
                     <td class="no-print">
                         <button type="button" class="btn-edit" onclick="editRecord('${key}')">አስተካክል</button>
                         <button type="button" class="btn-delete" onclick="deleteRecord('${key}')">ሰርዝ</button>
@@ -372,11 +427,9 @@
 
             document.getElementById("totalStudents").textContent = entries.length;
             document.getElementById("classAvg").textContent = entries.length ? (sumAvg / entries.length).toFixed(1) : "0";
-
-            const countsEl = document.getElementById("classCounts");
-            countsEl.innerHTML = Object.entries(gradeCounts).map(([g, c]) =>
-                `<div class="class-badge"><span>${g}</span><strong>${c}</strong></div>`
-            ).join("");
+            document.getElementById("classCounts").innerHTML = Object.entries(gradeCounts)
+                .map(([g, c]) => `<div class="class-badge"><span>${g}</span><strong>${c}</strong></div>`)
+                .join("");
         }
 
         document.getElementById("studentForm").addEventListener("submit", async (e) => {
@@ -386,22 +439,29 @@
             const semester = document.getElementById("studentSemester").value;
             const key = editingKey || `${studentId}_${year}_S${semester}`;
 
+            const subjects = {};
+            SUBJECTS.forEach(s => {
+                subjects[s.key] = {
+                    p50a: Number(document.getElementById(`${s.key}_50a`).value) || 0,
+                    p50b: Number(document.getElementById(`${s.key}_50b`).value) || 0
+                };
+            });
+
             const data = {
                 studentId,
                 name: document.getElementById("studentName").value.trim(),
                 grade: document.getElementById("studentGrade").value,
                 year,
                 semester,
-                amharic: Number(document.getElementById("amharic").value),
-                english: Number(document.getElementById("english").value),
-                maths: Number(document.getElementById("maths").value),
-                science: Number(document.getElementById("science").value),
-                supportNote: document.getElementById("supportNote").value.trim()
+                subjects
             };
 
             await set(ref(db, `${RECORDS_PATH}/${key}`), data);
             editingKey = null;
             e.target.reset();
+            SUBJECTS.forEach(s => {
+                document.getElementById(`${s.key}_100`).textContent = "100%: 0";
+            });
             alert("መረጃው በ Firebase ተቀምጧል።");
         });
 
@@ -414,11 +474,14 @@
             document.getElementById("studentGrade").value = r.grade;
             document.getElementById("studentYear").value = r.year;
             document.getElementById("studentSemester").value = r.semester;
-            document.getElementById("amharic").value = r.amharic;
-            document.getElementById("english").value = r.english;
-            document.getElementById("maths").value = r.maths;
-            document.getElementById("science").value = r.science;
-            document.getElementById("supportNote").value = r.supportNote || "";
+
+            SUBJECTS.forEach(s => {
+                const sub = r.subjects?.[s.key] || {};
+                document.getElementById(`${s.key}_50a`).value = sub.p50a ?? "";
+                document.getElementById(`${s.key}_50b`).value = sub.p50b ?? "";
+                const total100 = (Number(sub.p50a) || 0) + (Number(sub.p50b) || 0);
+                document.getElementById(`${s.key}_100`).textContent = `100%: ${total100}`;
+            });
             window.scrollTo({ top: 0, behavior: "smooth" });
         };
 
@@ -426,11 +489,6 @@
             if (!confirm("ይህን መዝገብ መሰረዝ ይፈልጋሉ?")) return;
             await remove(ref(db, `${RECORDS_PATH}/${key}`));
         };
-
-        document.getElementById("clearAllBtn").addEventListener("click", async () => {
-            if (!confirm("ሁሉንም ውጤቶች ማጥፋት እርግጠኛ ነዎት?")) return;
-            await remove(ref(db, RECORDS_PATH));
-        });
 
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
             const blob = new Blob([JSON.stringify(recordsCache, null, 2)], { type: "application/json" });
@@ -451,10 +509,9 @@
             if (!file) return;
             try {
                 const parsed = JSON.parse(await file.text());
-                if (typeof parsed !== "object" || parsed === null) throw new Error("Invalid JSON");
                 await set(ref(db, RECORDS_PATH), parsed);
                 alert("Backup መረጃው በተሳካ ሁኔታ ተጭኗል።");
-            } catch (err) {
+            } catch {
                 alert("የ JSON ፋይል ትክክል አይደለም።");
             } finally {
                 e.target.value = "";
@@ -466,30 +523,33 @@
             const year = document.getElementById("searchYear").value;
             const semester = document.getElementById("searchSemester").value;
             const card = document.getElementById("studentResultCard");
-
             if (!id) return;
-            const snap = await get(ref(db, `${RECORDS_PATH}/${id}_${year}_S${semester}`));
+
+            const allSnap = await get(ref(db, RECORDS_PATH));
+            const allData = allSnap.exists() ? allSnap.val() : {};
+            const key = `${id}_${year}_S${semester}`;
+            const r = allData[key];
             card.style.display = "block";
 
-            if (!snap.exists()) {
+            if (!r) {
                 card.innerHTML = `<p style="text-align:center; color:#b91c1c;">ውጤት አልተገኘም (${id} - ${year} ዓ.ም, ሴሚስተር ${semester})።</p>`;
                 return;
             }
 
-            const r = snap.val();
-            const { total, avg } = calcStats(r);
+            const sameClassEntries = Object.entries(allData).filter(([, rec]) =>
+                rec.grade === r.grade && String(rec.year) === String(year) && String(rec.semester) === String(semester)
+            );
+            const ranks = computeRanks(sameClassEntries);
+            const { total, avg, totals } = calcStudentStats(r);
+
             card.innerHTML = `
                 <h3 style="margin-top:0; color:var(--primary);">${r.name} (${r.studentId})</h3>
-                <p style="color:#64748b;">${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester}</p>
+                <p style="color:#64748b;">${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester} | <strong>ደረጃ: ${ranks[key] || "-"}</strong></p>
                 <div class="result-grid">
-                    <div class="result-item"><span>አማርኛ</span><strong>${r.amharic}</strong></div>
-                    <div class="result-item"><span>እንግሊዝኛ</span><strong>${r.english}</strong></div>
-                    <div class="result-item"><span>ሂሳብ</span><strong>${r.maths}</strong></div>
-                    <div class="result-item"><span>ሳይንስ</span><strong>${r.science}</strong></div>
+                    ${SUBJECTS.map((s, i) => `<div class="result-item"><span>${s.label}</span><strong>${totals[i]}</strong></div>`).join("")}
                     <div class="result-item"><span>ድምር</span><strong>${total}</strong></div>
                     <div class="result-item"><span>አማካይ</span><strong>${avg}</strong></div>
                 </div>
-                ${r.supportNote ? `<p style="margin-top:12px;"><strong>የ CPD ድጋፍ:</strong> ${r.supportNote}</p>` : ""}
             `;
         });
     </script>
