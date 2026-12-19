@@ -86,6 +86,7 @@
                 <option value="2024">2024 ዓ.ም</option>
                 <option value="2025">2025 ዓ.ም</option>
                 <option value="2026" selected>2026 ዓ.ም</option>
+                <option value="2027">2027 ዓ.ም</option>
             </select>
             <select id="searchSemester">
                 <option value="1">1ኛ ሴሚስተር (Semester 1)</option>
@@ -131,9 +132,9 @@
 
             <div class="box-card no-print">
                 <div class="stats" style="margin-bottom: 10px;">
-                    <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
-                    <span><strong>ወንድ:</strong> <span id="totalMale">0</span> | <strong>ሴት:</strong> <span id="totalFemale">0</span></span>
-                    <span><strong>አጠቃላይ አማካይ:</strong> <span id="classAvg">0</span></span>
+                    <span><strong>የሚታዩ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
+                    <span><strong>ጠቅላላ ወንድ:</strong> <span id="totalMale">0</span> | <strong>ጠቅላላ ሴት:</strong> <span id="totalFemale">0</span></span>
+                    <span><strong>አማካይ:</strong> <span id="classAvg">0</span></span>
                 </div>
                 <div class="section-title">🏫 የክፍል ምልከታ (1ኛ–8ኛ ክፍል)</div>
                 <div id="classCounts" class="class-count-box"></div>
@@ -167,6 +168,7 @@
                             <option value="2024">2024 ዓ.ም</option>
                             <option value="2025">2025 ዓ.ም</option>
                             <option value="2026" selected>2026 ዓ.ም</option>
+                            <option value="2027">2027 ዓ.ም</option>
                         </select>
                         <select id="studentSemester">
                             <option value="1">1ኛ ሴሚስተር</option>
@@ -182,6 +184,36 @@
                         <button type="button" class="btn-print" onclick="window.print()">🖨️ አትም (Print)</button>
                     </div>
                 </form>
+            </div>
+
+            <div class="box-card no-print">
+                <div class="input-row" style="margin-bottom:0;">
+                    <input type="text" id="filterSearch" placeholder="🔍 በስም ወይም በመለያ (WB-01) ፈልግ...">
+                    <select id="filterGrade">
+                        <option value="">ሁሉም ክፍሎች (1–8)</option>
+                        <option value="1ኛ ክፍል">1ኛ ክፍል</option>
+                        <option value="2ኛ ክፍል">2ኛ ክፍል</option>
+                        <option value="3ኛ ክፍል">3ኛ ክፍል</option>
+                        <option value="4ኛ ክፍል">4ኛ ክፍል</option>
+                        <option value="5ኛ ክፍል">5ኛ ክፍል</option>
+                        <option value="6ኛ ክፍል">6ኛ ክፍል</option>
+                        <option value="7ኛ ክፍል">7ኛ ክፍል</option>
+                        <option value="8ኛ ክፍል">8ኛ ክፍል</option>
+                    </select>
+                    <select id="filterYear">
+                        <option value="">ሁሉም ዓ.ም</option>
+                        <option value="2024">2024 ዓ.ም</option>
+                        <option value="2025">2025 ዓ.ም</option>
+                        <option value="2026">2026 ዓ.ም</option>
+                        <option value="2027">2027 ዓ.ም</option>
+                    </select>
+                    <select id="filterSemester">
+                        <option value="">ሁሉም ሴሚስተር</option>
+                        <option value="1">1ኛ ሴሚስተር</option>
+                        <option value="2">2ኛ ሴሚስተር</option>
+                    </select>
+                    <button type="button" id="resetFilterBtn" style="background:#64748b; width:auto; padding:0 14px;">↻ አጽዳ</button>
+                </div>
             </div>
 
             <div class="box-card">
@@ -404,10 +436,28 @@
             return ranks;
         }
 
+        function getFilteredEntries() {
+            const q = (document.getElementById("filterSearch")?.value || "").trim().toUpperCase();
+            const grade = document.getElementById("filterGrade")?.value || "";
+            const year = document.getElementById("filterYear")?.value || "";
+            const semester = document.getElementById("filterSemester")?.value || "";
+
+            return Object.entries(recordsCache || {}).filter(([, r]) => {
+                const matchQuery = !q ||
+                    String(r.studentId || "").toUpperCase().includes(q) ||
+                    String(r.name || "").toUpperCase().includes(q);
+                const matchGrade = !grade || r.grade === grade;
+                const matchYear = !year || String(r.year) === year;
+                const matchSem = !semester || String(r.semester) === semester;
+                return matchQuery && matchGrade && matchYear && matchSem;
+            });
+        }
+
         function renderTable() {
             const tbody = document.getElementById("recordsBody");
-            const entries = Object.entries(recordsCache || {});
-            const ranks = computeRanks(entries);
+            const allEntries = Object.entries(recordsCache || {});
+            const filteredEntries = getFilteredEntries();
+            const ranks = computeRanks(filteredEntries);
             tbody.innerHTML = "";
 
             let sumAvg = 0;
@@ -416,18 +466,18 @@
             const gradeStats = {};
             GRADES.forEach(g => { gradeStats[g] = { total: 0, male: 0, female: 0 }; });
 
-            entries.forEach(([key, r], idx) => {
-                const { total, avg, totals } = calcStudentStats(r);
-                sumAvg += Number(avg);
-
+            allEntries.forEach(([, r]) => {
                 const gender = r.gender === "ሴት" ? "ሴት" : "ወንድ";
-                if (gender === "ሴት") totalFemale++;
-                else totalMale++;
-
+                if (gender === "ሴት") totalFemale++; else totalMale++;
                 if (!gradeStats[r.grade]) gradeStats[r.grade] = { total: 0, male: 0, female: 0 };
                 gradeStats[r.grade].total++;
-                if (gender === "ሴት") gradeStats[r.grade].female++;
-                else gradeStats[r.grade].male++;
+                if (gender === "ሴት") gradeStats[r.grade].female++; else gradeStats[r.grade].male++;
+            });
+
+            filteredEntries.forEach(([key, r], idx) => {
+                const { total, avg, totals } = calcStudentStats(r);
+                sumAvg += Number(avg);
+                const gender = r.gender === "ሴት" ? "ሴት" : "ወንድ";
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
@@ -450,10 +500,10 @@
                 tbody.appendChild(tr);
             });
 
-            document.getElementById("totalStudents").textContent = entries.length;
+            document.getElementById("totalStudents").textContent = filteredEntries.length;
             document.getElementById("totalMale").textContent = totalMale;
             document.getElementById("totalFemale").textContent = totalFemale;
-            document.getElementById("classAvg").textContent = entries.length ? (sumAvg / entries.length).toFixed(1) : "0";
+            document.getElementById("classAvg").textContent = filteredEntries.length ? (sumAvg / filteredEntries.length).toFixed(1) : "0";
 
             document.getElementById("classCounts").innerHTML = GRADES.map(g => {
                 const st = gradeStats[g] || { total: 0, male: 0, female: 0 };
@@ -466,6 +516,19 @@
                 `;
             }).join("");
         }
+
+        ["filterSearch", "filterGrade", "filterYear", "filterSemester"].forEach(id => {
+            document.getElementById(id)?.addEventListener("input", renderTable);
+            document.getElementById(id)?.addEventListener("change", renderTable);
+        });
+
+        document.getElementById("resetFilterBtn")?.addEventListener("click", () => {
+            document.getElementById("filterSearch").value = "";
+            document.getElementById("filterGrade").value = "";
+            document.getElementById("filterYear").value = "";
+            document.getElementById("filterSemester").value = "";
+            renderTable();
+        });
 
         document.getElementById("studentForm").addEventListener("submit", async (e) => {
             e.preventDefault();
@@ -546,6 +609,7 @@
             if (!file) return;
             try {
                 const parsed = JSON.parse(await file.text());
+                if (!confirm("ይህ Backup የአሁኑን መዝገቦች በ Firebase ላይ ይተካል። ይቀጥሉ?")) return;
                 await set(ref(db, RECORDS_PATH), parsed);
                 alert("Backup መረጃው በተሳካ ሁኔታ ተጭኗል።");
             } catch {
@@ -557,35 +621,56 @@
 
         document.getElementById("searchBtn").addEventListener("click", async () => {
             const id = document.getElementById("searchId").value.trim().toUpperCase();
-            const year = document.getElementById("searchYear").value;
-            const semester = document.getElementById("searchSemester").value;
+            const year = String(document.getElementById("searchYear").value).trim();
+            const semester = String(document.getElementById("searchSemester").value).trim();
             const card = document.getElementById("studentResultCard");
-            if (!id) return;
+            if (!id) {
+                card.style.display = "block";
+                card.innerHTML = `<p style="text-align:center; color:#b91c1c;">እባክዎ የተማሪ መለያ ቁጥር ያስገቡ።</p>`;
+                return;
+            }
 
             const allSnap = await get(ref(db, RECORDS_PATH));
             const allData = allSnap.exists() ? allSnap.val() : {};
-            const key = `${id}_${year}_S${semester}`;
-            const r = allData[key];
-            card.style.display = "block";
+            const entries = Object.entries(allData || {});
 
-            if (!r) {
+            const exactKey = `${id}_${year}_S${semester}`;
+            let foundEntry = entries.find(([key]) => key.toUpperCase() === exactKey);
+            if (!foundEntry) {
+                foundEntry = entries.find(([, rec]) =>
+                    String(rec.studentId || "").trim().toUpperCase() === id &&
+                    String(rec.year || "").trim() === year &&
+                    String(rec.semester || "").trim() === semester
+                );
+            }
+
+            card.style.display = "block";
+            if (!foundEntry) {
                 card.innerHTML = `<p style="text-align:center; color:#b91c1c;">ውጤት አልተገኘም (${id} - ${year} ዓ.ም, ሴሚስተር ${semester})።</p>`;
                 return;
             }
 
-            const sameClassEntries = Object.entries(allData).filter(([, rec]) =>
-                rec.grade === r.grade && String(rec.year) === String(year) && String(rec.semester) === String(semester)
+            const [foundKey, r] = foundEntry;
+            const sameClassEntries = entries.filter(([, rec]) =>
+                rec.grade === r.grade &&
+                String(rec.year || "").trim() === year &&
+                String(rec.semester || "").trim() === semester
             );
             const ranks = computeRanks(sameClassEntries);
+            const studentRank = ranks[foundKey] ?? "-";
             const { total, avg, totals } = calcStudentStats(r);
 
             card.innerHTML = `
                 <h3 style="margin-top:0; color:var(--primary);">${r.name} (${r.studentId})</h3>
-                <p style="color:#64748b;">ጾታ: ${r.gender || "-"} | ${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester} | <strong>ደረጃ: ${ranks[key] || "-"}</strong></p>
+                <p style="color:#64748b;">
+                    ጾታ: ${r.gender || "-"} | ${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester} |
+                    <strong>ደረጃ: ${studentRank} / ${sameClassEntries.length}</strong>
+                </p>
                 <div class="result-grid">
                     ${SUBJECTS.map((s, i) => `<div class="result-item"><span>${s.label}</span><strong>${totals[i]}</strong></div>`).join("")}
                     <div class="result-item"><span>ድምር</span><strong>${total}</strong></div>
                     <div class="result-item"><span>አማካይ</span><strong>${avg}</strong></div>
+                    <div class="result-item"><span>ደረጃ (Rank)</span><strong>${studentRank}</strong></div>
                 </div>
             `;
         });
