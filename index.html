@@ -117,8 +117,6 @@
                 <h2 style="color:var(--primary); margin:0;">📊 ዋራ ባንባ 1ኛ ደረጃ ት/ቤት - ውጤት መመዝገቢያ</h2>
                 <div style="display:flex; gap:8px; width:auto; flex-wrap:wrap;">
                     <button type="button" id="exportJsonBtn" class="btn-backup">⬇️ Export JSON</button>
-                    <button type="button" id="importJsonBtn" class="btn-backup">⬆️ Import JSON</button>
-                    <input type="file" id="importFileInput" accept="application/json" style="display:none;">
                     <button type="button" id="togglePassBtn" style="background:var(--warning); width:auto; padding:8px 12px; font-size:12px;">🔑 ፖስዎርድ ቀይር</button>
                     <button type="button" id="logoutBtn" style="background:#475569; width:auto; padding:8px 12px; font-size:12px;">ውጣ</button>
                 </div>
@@ -212,7 +210,7 @@
                         <option value="1">1ኛ ሴሚስተር</option>
                         <option value="2">2ኛ ሴሚስተር</option>
                     </select>
-                    <button type="button" id="resetFilterBtn" style="background:#64748b; width:auto; padding:0 14px;">↻ አጽዳ</button>
+                    <button type="button" id="resetFilterBtn" style="background:#64748b; width:auto; padding:0 14px;">↻ Filter አጽዳ</button>
                 </div>
             </div>
 
@@ -598,25 +596,6 @@
             a.download = "wara-bamba-records.json";
             a.click();
             URL.revokeObjectURL(url);
-        });
-
-        document.getElementById("importJsonBtn").addEventListener("click", () => {
-            document.getElementById("importFileInput").click();
-        });
-
-        document.getElementById("importFileInput").addEventListener("change", async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            try {
-                const parsed = JSON.parse(await file.text());
-                if (!confirm("ይህ Backup የአሁኑን መዝገቦች በ Firebase ላይ ይተካል። ይቀጥሉ?")) return;
-                await set(ref(db, RECORDS_PATH), parsed);
-                alert("Backup መረጃው በተሳካ ሁኔታ ተጭኗል።");
-            } catch {
-                alert("የ JSON ፋይል ትክክል አይደለም።");
-            } finally {
-                e.target.value = "";
-            }
         });
 
         document.getElementById("searchBtn").addEventListener("click", async () => {
