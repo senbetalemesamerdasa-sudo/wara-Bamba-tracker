@@ -1,4 +1,14 @@
+በጣም ጥሩ — ለ**10–15+ ዓመት** (እስከ **2049 ዓ.ም**፣ ማለትም ከ **2019** ጀምሮ ለ **30 ዓመት** በኢትዮጵያ አቆጣጠር) እንዲሠራ፣ **Print / አትም** ንጹሕና ተነባቢ እንዲሆን፣ እና **Database** ለረጅም ጊዜ አደጋ እንዳይገጥመው የተስተካከለውን **ሙሉ `index.html`** ከዚህ በታች አዘጋጅቻለሁ።
 
+### የተደረጉ 3 ዋና ማሻሻያዎች
+
+1. **የዓ.ም ዝርዝር (2019–2049 ዓ.ም - 30 ዓመት):**
+   * በ `populateYearSelects(2019, 2049, "2026")` አማካኝነት በ **Student Portal**፣ በ **Admin Form** እና በ **Filter** ውስጥ በራስ-ሰር ተሞልቷል።
+2. **Print / አትም (ንጹሕ ሪፖርት):**
+   * የህትመት ርዕስ የተጣራውን **ክፍል / ዓ.ም / ሴሚስተር** በራስ-ሰር እንዲያሳይ ተደርጓል።
+   * የ **ድርጊት (Action)** አምድ በህትመት ጊዜ እንዲደበቅ (`th.no-print, td.no-print`)፣ የመጀመሪያዎቹ አምዶች እና ውጤቶች እንዲነበቡ ተስተካክሏል።
+3. **Database ደህንነትና ዘላቂነት:**
+   * እያንዳንዱ መዝገብ `schemaVersion: 1` እና `updatedAt` (ISO ቀን) ይይዛ
 <!DOCTYPE html>
 <html lang="am">
 <head>
@@ -47,16 +57,17 @@
         .result-item { background: #f8fafc; padding: 10px; border-radius: 6px; border: 1px solid #e2e8f0; text-align: center; }
         .result-item span { display: block; font-size: 12px; color: #64748b; }
         .result-item strong { font-size: 16px; color: var(--primary); }
-        .print-header { display: none; text-align: center; margin-bottom: 15px; }
+        .print-header { display: none; text-align: center; margin-bottom: 12px; }
+        .print-meta { font-size: 12px; color: #334155; margin-top: 4px; }
 
         @media print {
-            .tabs, .no-print, .btn-print, .center-box, .box-card.no-print { display: none !important; }
+            .tabs, .no-print, .btn-print, .center-box, .box-card.no-print, th.no-print, td.no-print { display: none !important; }
             .print-header { display: block !important; }
             body { background: white; padding: 0; }
-            .box-card { box-shadow: none; border: none; padding: 0; }
+            .box-card { box-shadow: none; border: none; padding: 0; margin: 0; }
             .table-container { overflow: visible; }
-            table { min-width: 100%; width: 100%; border: 1px solid #333; }
-            th, td { border: 1px solid #333; color: black; font-size: 9px; padding: 2px; }
+            table { min-width: 100%; width: 100%; border: 1px solid #333; table-layout: fixed; }
+            th, td { border: 1px solid #333; color: black; font-size: 8px; padding: 2px; word-wrap: break-word; }
             th { background: #1e3a8a !important; color: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             @page { size: landscape; margin: 8mm; }
         }
@@ -77,17 +88,7 @@
         <div class="box-card center-box no-print">
             <p>ውጤትዎን ለማየት መረጃዎችን ይምረጡ</p>
             <input type="text" id="searchId" placeholder="የተማሪ መለያ ቁጥር (ለምሳሌ፡ WB-01)" style="text-transform: uppercase;">
-            <select id="searchYear">
-                <option value="2019">2019 ዓ.ም</option>
-                <option value="2020">2020 ዓ.ም</option>
-                <option value="2021">2021 ዓ.ም</option>
-                <option value="2022">2022 ዓ.ም</option>
-                <option value="2023">2023 ዓ.ም</option>
-                <option value="2024">2024 ዓ.ም</option>
-                <option value="2025">2025 ዓ.ም</option>
-                <option value="2026" selected>2026 ዓ.ም</option>
-                <option value="2027">2027 ዓ.ም</option>
-            </select>
+            <select id="searchYear"></select>
             <select id="searchSemester">
                 <option value="1">1ኛ ሴሚስተር (Semester 1)</option>
                 <option value="2">2ኛ ሴሚስተር (Semester 2)</option>
@@ -110,7 +111,8 @@
 
         <div id="adminDashboard" style="display:none;">
             <div class="print-header">
-                <h2>ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት - የተማሪዎች ውጤት ሪፖርት</h2>
+                <h2 style="margin:0; color:#1e3a8a;">ዋራ ባንባ አንደኛ ደረጃ ትምህርት ቤት - የተማሪዎች ውጤት ሪፖርት</h2>
+                <div id="printMeta" class="print-meta"></div>
             </div>
 
             <div class="no-print" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -157,17 +159,7 @@
                             <option value="7ኛ ክፍል">7ኛ ክፍል</option>
                             <option value="8ኛ ክፍል">8ኛ ክፍል</option>
                         </select>
-                        <select id="studentYear">
-                            <option value="2019">2019 ዓ.ም</option>
-                            <option value="2020">2020 ዓ.ም</option>
-                            <option value="2021">2021 ዓ.ም</option>
-                            <option value="2022">2022 ዓ.ም</option>
-                            <option value="2023">2023 ዓ.ም</option>
-                            <option value="2024">2024 ዓ.ም</option>
-                            <option value="2025">2025 ዓ.ም</option>
-                            <option value="2026" selected>2026 ዓ.ም</option>
-                            <option value="2027">2027 ዓ.ም</option>
-                        </select>
+                        <select id="studentYear"></select>
                         <select id="studentSemester">
                             <option value="1">1ኛ ሴሚስተር</option>
                             <option value="2">2ኛ ሴሚስተር</option>
@@ -179,7 +171,7 @@
 
                     <div class="action-buttons">
                         <button type="submit" id="saveStudentBtn">💾 መዝግብ / አዘምን</button>
-                        <button type="button" class="btn-print" onclick="window.print()">🖨️ አትም (Print)</button>
+                        <button type="button" class="btn-print" id="printReportBtn">🖨️ አትም (Print)</button>
                     </div>
                 </form>
             </div>
@@ -198,13 +190,7 @@
                         <option value="7ኛ ክፍል">7ኛ ክፍል</option>
                         <option value="8ኛ ክፍል">8ኛ ክፍል</option>
                     </select>
-                    <select id="filterYear">
-                        <option value="">ሁሉም ዓ.ም</option>
-                        <option value="2024">2024 ዓ.ም</option>
-                        <option value="2025">2025 ዓ.ም</option>
-                        <option value="2026">2026 ዓ.ም</option>
-                        <option value="2027">2027 ዓ.ም</option>
-                    </select>
+                    <select id="filterYear"></select>
                     <select id="filterSemester">
                         <option value="">ሁሉም ሴሚስተር</option>
                         <option value="1">1ኛ ሴሚስተር</option>
@@ -285,6 +271,37 @@
             { key: "vArt", label: "V.Art" },
             { key: "moral", label: "ግብረገብ / Sher" }
         ];
+
+        // 2019–2049 (30 years in Ethiopian calendar)
+        function populateYearSelects(startYear = 2019, endYear = 2049, defaultYear = "2026") {
+            ["searchYear", "studentYear"].forEach((id) => {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                const current = sel.value;
+                sel.innerHTML = "";
+                for (let y = startYear; y <= endYear; y++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(y);
+                    opt.textContent = `${y} ዓ.ም`;
+                    if (String(y) === (current || defaultYear)) opt.selected = true;
+                    sel.appendChild(opt);
+                }
+            });
+
+            const filterSel = document.getElementById("filterYear");
+            if (filterSel) {
+                const current = filterSel.value;
+                filterSel.innerHTML = `<option value="">ሁሉም ዓ.ም</option>`;
+                for (let y = startYear; y <= endYear; y++) {
+                    const opt = document.createElement("option");
+                    opt.value = String(y);
+                    opt.textContent = `${y} ዓ.ም`;
+                    if (current && String(y) === current) opt.selected = true;
+                    filterSel.appendChild(opt);
+                }
+            }
+        }
+        populateYearSelects(2019, 2049, "2026");
 
         const subjectsFormGrid = document.getElementById("subjectsFormGrid");
         subjectsFormGrid.innerHTML = SUBJECTS.map(s => `
@@ -515,6 +532,16 @@
             }).join("");
         }
 
+        document.getElementById("printReportBtn")?.addEventListener("click", () => {
+            const grade = document.getElementById("filterGrade")?.value || "ሁሉም ክፍሎች";
+            const year = document.getElementById("filterYear")?.value || "ሁሉም ዓ.ም";
+            const sem = document.getElementById("filterSemester")?.value || "ሁሉም ሴሚስተር";
+            const count = document.getElementById("totalStudents")?.textContent || "0";
+            document.getElementById("printMeta").textContent =
+                `ክፍል: ${grade} | ዓ.ም: ${year} | ሴሚስተር: ${sem} | ብዛት: ${count} ተማሪ`;
+            window.print();
+        });
+
         ["filterSearch", "filterGrade", "filterYear", "filterSemester"].forEach(id => {
             document.getElementById(id)?.addEventListener("input", renderTable);
             document.getElementById(id)?.addEventListener("change", renderTable);
@@ -544,6 +571,8 @@
             });
 
             const data = {
+                schemaVersion: 1,
+                updatedAt: new Date().toISOString(),
                 studentId,
                 name: document.getElementById("studentName").value.trim(),
                 gender: document.getElementById("studentGender").value,
@@ -556,6 +585,7 @@
             await set(ref(db, `${RECORDS_PATH}/${key}`), data);
             editingKey = null;
             e.target.reset();
+            populateYearSelects(2019, 2049, year);
             SUBJECTS.forEach(s => {
                 document.getElementById(`${s.key}_100`).textContent = "100%: 0";
             });
@@ -589,11 +619,12 @@
         };
 
         document.getElementById("exportJsonBtn").addEventListener("click", () => {
+            const today = new Date().toISOString().slice(0, 10);
             const blob = new Blob([JSON.stringify(recordsCache, null, 2)], { type: "application/json" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
-            a.download = "wara-bamba-records.json";
+            a.download = `wara-bamba-records-${today}.json`;
             a.click();
             URL.revokeObjectURL(url);
         });
