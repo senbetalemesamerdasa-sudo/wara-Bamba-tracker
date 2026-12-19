@@ -15,10 +15,11 @@
         .tab-content.active { display: block; }
         .box-card { background: #fff; padding: 15px; margin-bottom: 15px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
         .stats { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .class-count-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 10px; }
+        .class-count-box { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin-top: 10px; }
         .class-badge { background: #e0f2fe; border: 1px solid #bae6fd; padding: 10px; border-radius: 6px; text-align: center; }
-        .class-badge span { display: block; font-size: 12px; color: #64748b; }
-        .class-badge strong { font-size: 16px; color: var(--primary); }
+        .class-badge span { display: block; font-size: 12px; color: #475569; font-weight: bold; }
+        .class-badge strong { display: block; font-size: 17px; color: var(--primary); margin: 2px 0; }
+        .class-badge small { display: block; font-size: 11px; color: #0f766e; font-weight: bold; }
         .input-row, .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
         .input-row > *, .action-buttons > * { flex: 1; min-width: 120px; }
         .section-title { font-size: 14px; font-weight: bold; color: var(--primary); margin: 12px 0 8px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
@@ -36,7 +37,7 @@
         .btn-print { background: #0d9488; }
         .btn-backup { background: #334155; width: auto; padding: 8px 12px; font-size: 12px; }
         .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1750px; }
+        table { width: 100%; border-collapse: collapse; background: #fff; min-width: 1820px; }
         th, td { border: 1px solid #e2e8f0; padding: 5px; text-align: center; font-size: 12px; }
         th { background: var(--primary); color: white; }
         .center-box { text-align: center; max-width: 420px; margin: 20px auto; }
@@ -131,8 +132,10 @@
             <div class="box-card no-print">
                 <div class="stats" style="margin-bottom: 10px;">
                     <span><strong>ጠቅላላ ተማሪዎች:</strong> <span id="totalStudents">0</span></span>
+                    <span><strong>ወንድ:</strong> <span id="totalMale">0</span> | <strong>ሴት:</strong> <span id="totalFemale">0</span></span>
                     <span><strong>አጠቃላይ አማካይ:</strong> <span id="classAvg">0</span></span>
                 </div>
+                <div class="section-title">🏫 የክፍል ምልከታ (1ኛ–8ኛ ክፍል)</div>
                 <div id="classCounts" class="class-count-box"></div>
             </div>
 
@@ -141,6 +144,10 @@
                     <div class="input-row">
                         <input type="text" id="studentId" placeholder="መለያ (WB-01)" required style="text-transform:uppercase;">
                         <input type="text" id="studentName" placeholder="የተማሪው ሙሉ ስም" required>
+                        <select id="studentGender" required>
+                            <option value="ወንድ">ወንድ</option>
+                            <option value="ሴት">ሴት</option>
+                        </select>
                         <select id="studentGrade">
                             <option value="1ኛ ክፍል">1ኛ ክፍል</option>
                             <option value="2ኛ ክፍል">2ኛ ክፍል</option>
@@ -185,6 +192,7 @@
                                 <th>#</th>
                                 <th>መለያ</th>
                                 <th>ስም</th>
+                                <th>ጾታ</th>
                                 <th>ክፍል</th>
                                 <th>ዓ.ም</th>
                                 <th>ሴሚ</th>
@@ -227,6 +235,11 @@
         const PASS_PATH = "settings/adminPassword";
         const RECORDS_PATH = "wara_bamba/records";
         const DEFAULT_PASS = "1234";
+
+        const GRADES = [
+            "1ኛ ክፍል", "2ኛ ክፍል", "3ኛ ክፍል", "4ኛ ክፍል",
+            "5ኛ ክፍል", "6ኛ ክፍል", "7ኛ ክፍል", "8ኛ ክፍል"
+        ];
 
         const SUBJECTS = [
             { key: "kafinono", label: "Kafinono" },
@@ -398,18 +411,30 @@
             tbody.innerHTML = "";
 
             let sumAvg = 0;
-            const gradeCounts = {};
+            let totalMale = 0;
+            let totalFemale = 0;
+            const gradeStats = {};
+            GRADES.forEach(g => { gradeStats[g] = { total: 0, male: 0, female: 0 }; });
 
             entries.forEach(([key, r], idx) => {
                 const { total, avg, totals } = calcStudentStats(r);
                 sumAvg += Number(avg);
-                gradeCounts[r.grade] = (gradeCounts[r.grade] || 0) + 1;
+
+                const gender = r.gender === "ሴት" ? "ሴት" : "ወንድ";
+                if (gender === "ሴት") totalFemale++;
+                else totalMale++;
+
+                if (!gradeStats[r.grade]) gradeStats[r.grade] = { total: 0, male: 0, female: 0 };
+                gradeStats[r.grade].total++;
+                if (gender === "ሴት") gradeStats[r.grade].female++;
+                else gradeStats[r.grade].male++;
 
                 const tr = document.createElement("tr");
                 tr.innerHTML = `
                     <td>${idx + 1}</td>
                     <td>${r.studentId}</td>
                     <td>${r.name}</td>
+                    <td>${gender}</td>
                     <td>${r.grade}</td>
                     <td>${r.year}</td>
                     <td>${r.semester}</td>
@@ -426,10 +451,20 @@
             });
 
             document.getElementById("totalStudents").textContent = entries.length;
+            document.getElementById("totalMale").textContent = totalMale;
+            document.getElementById("totalFemale").textContent = totalFemale;
             document.getElementById("classAvg").textContent = entries.length ? (sumAvg / entries.length).toFixed(1) : "0";
-            document.getElementById("classCounts").innerHTML = Object.entries(gradeCounts)
-                .map(([g, c]) => `<div class="class-badge"><span>${g}</span><strong>${c}</strong></div>`)
-                .join("");
+
+            document.getElementById("classCounts").innerHTML = GRADES.map(g => {
+                const st = gradeStats[g] || { total: 0, male: 0, female: 0 };
+                return `
+                    <div class="class-badge">
+                        <span>${g}</span>
+                        <strong>${st.total} ተማሪ</strong>
+                        <small>ወንድ: ${st.male} | ሴት: ${st.female}</small>
+                    </div>
+                `;
+            }).join("");
         }
 
         document.getElementById("studentForm").addEventListener("submit", async (e) => {
@@ -450,6 +485,7 @@
             const data = {
                 studentId,
                 name: document.getElementById("studentName").value.trim(),
+                gender: document.getElementById("studentGender").value,
                 grade: document.getElementById("studentGrade").value,
                 year,
                 semester,
@@ -471,6 +507,7 @@
             editingKey = key;
             document.getElementById("studentId").value = r.studentId;
             document.getElementById("studentName").value = r.name;
+            document.getElementById("studentGender").value = r.gender || "ወንድ";
             document.getElementById("studentGrade").value = r.grade;
             document.getElementById("studentYear").value = r.year;
             document.getElementById("studentSemester").value = r.semester;
@@ -544,7 +581,7 @@
 
             card.innerHTML = `
                 <h3 style="margin-top:0; color:var(--primary);">${r.name} (${r.studentId})</h3>
-                <p style="color:#64748b;">${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester} | <strong>ደረጃ: ${ranks[key] || "-"}</strong></p>
+                <p style="color:#64748b;">ጾታ: ${r.gender || "-"} | ${r.grade} | ${r.year} ዓ.ም | ሴሚስተር ${r.semester} | <strong>ደረጃ: ${ranks[key] || "-"}</strong></p>
                 <div class="result-grid">
                     ${SUBJECTS.map((s, i) => `<div class="result-item"><span>${s.label}</span><strong>${totals[i]}</strong></div>`).join("")}
                     <div class="result-item"><span>ድምር</span><strong>${total}</strong></div>
